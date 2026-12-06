@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Game.Features.Core.Tags;
-using Game.Features.MagicSystem.Presets;
 
 namespace Game.Features.MagicSystem.Graph
 {
@@ -22,12 +21,6 @@ namespace Game.Features.MagicSystem.Graph
 
         public MagicTag AggregateTags { get; }
 
-        // Cross-compatibility members for cache/result interop.
-        public bool IsSuccess => true;
-        public SpellValidationResult Validation => SpellValidationResult.Valid();
-        public IReadOnlyList<SpellCompilationErrorCode> UnsupportedErrors => Array.Empty<SpellCompilationErrorCode>();
-        public EffectGraph Graph => this;
-
         public EffectGraph(
             DeliveryNode delivery,
             IEnumerable<DamageNode> damages,
@@ -40,13 +33,6 @@ namespace Game.Features.MagicSystem.Graph
             _statuses = new ReadOnlyCollection<StatusNode>(statuses != null ? new List<StatusNode>(statuses) : new List<StatusNode>());
             _modifiers = new ReadOnlyCollection<ModifierNode>(modifiers != null ? new List<ModifierNode>(modifiers) : new List<ModifierNode>());
             AggregateTags = aggregateTags;
-        }
-
-        public static implicit operator SpellCompilationResult(EffectGraph graph)
-        {
-            return graph == null
-                ? SpellCompilationResult.Failure(SpellValidationResult.Invalid())
-                : SpellCompilationResult.Success(graph);
         }
     }
 }

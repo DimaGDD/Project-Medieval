@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using Game.Features.Core.Tags;
 using Game.Features.MagicSystem.Presets;
 
 namespace Game.Features.MagicSystem.Graph
@@ -12,13 +11,6 @@ namespace Game.Features.MagicSystem.Graph
         public EffectGraph Graph { get; }
         public SpellValidationResult Validation { get; }
         public IReadOnlyList<SpellCompilationErrorCode> UnsupportedErrors { get; }
-
-        // Cross-compatibility members for cache/result interop.
-        public DeliveryNode Delivery => Graph != null ? Graph.Delivery : null;
-        public IReadOnlyList<DamageNode> Damages => Graph != null ? Graph.Damages : Array.Empty<DamageNode>();
-        public IReadOnlyList<StatusNode> Statuses => Graph != null ? Graph.Statuses : Array.Empty<StatusNode>();
-        public IReadOnlyList<ModifierNode> Modifiers => Graph != null ? Graph.Modifiers : Array.Empty<ModifierNode>();
-        public MagicTag AggregateTags => Graph != null ? Graph.AggregateTags : default;
 
         private SpellCompilationResult(
             bool isSuccess,
@@ -34,6 +26,10 @@ namespace Game.Features.MagicSystem.Graph
 
         public static SpellCompilationResult Success(EffectGraph graph)
         {
+            if (graph == null)
+            {
+                throw new ArgumentNullException(nameof(graph));
+            }
             return new SpellCompilationResult(true, graph, SpellValidationResult.Valid(), new List<SpellCompilationErrorCode>().AsReadOnly());
         }
 
@@ -53,11 +49,6 @@ namespace Game.Features.MagicSystem.Graph
         public static SpellCompilationResult Failure(SpellValidationResult validation, params SpellCompilationErrorCode[] unsupportedErrors)
         {
             return Failure(validation, (IReadOnlyList<SpellCompilationErrorCode>)(unsupportedErrors ?? Array.Empty<SpellCompilationErrorCode>()));
-        }
-
-        public static implicit operator EffectGraph(SpellCompilationResult result)
-        {
-            return result != null ? result.Graph : null;
         }
     }
 }

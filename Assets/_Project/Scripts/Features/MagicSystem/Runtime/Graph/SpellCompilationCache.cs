@@ -7,7 +7,7 @@ namespace Game.Features.MagicSystem.Graph
         private readonly SpellAssembly _assembly;
         private bool _hasCached;
         private int _cachedVersion;
-        private EffectGraph _graph;
+        private SpellCompilationResult _result;
 
         public SpellCompilationCache(SpellAssembly assembly)
         {
@@ -18,22 +18,21 @@ namespace Game.Features.MagicSystem.Graph
             _assembly = assembly;
         }
 
-        public EffectGraph GetOrCompile()
+        public SpellCompilationResult GetOrCompile()
         {
             if (!_hasCached || _assembly.Version != _cachedVersion)
             {
-                var result = SpellCompiler.Compile(_assembly);
-                _graph = result.IsSuccess ? result.Graph : null;
+                _result = SpellCompiler.Compile(_assembly);
                 _cachedVersion = _assembly.Version;
                 _hasCached = true;
             }
-            return _graph;
+            return _result;
         }
 
         public void Invalidate()
         {
             _hasCached = false;
-            _graph = null;
+            _result = null;
         }
     }
 }

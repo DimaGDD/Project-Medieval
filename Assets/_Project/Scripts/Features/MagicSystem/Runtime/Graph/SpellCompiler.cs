@@ -123,6 +123,13 @@ namespace Game.Features.MagicSystem.Graph
                         errors.Add(SpellCompilationErrorCode.InvalidModifier);
                     }
                 }
+                if (mod.ModifierType == ModifierType.Homing)
+                {
+                    if (!IsFinite(mod.Value))
+                    {
+                        errors.Add(SpellCompilationErrorCode.InvalidModifier);
+                    }
+                }
             }
 
             // Amplifiers.
