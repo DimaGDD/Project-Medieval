@@ -15,7 +15,7 @@ namespace Game.Features.MagicSystem.Data.Runes
         [SerializeField] private int _weight = 1;
         [SerializeField] private ulong _tags;
 
-        public string Id { get => _id; set => _id = value; }
+        public string Id => _id;
         public string DisplayName { get => _displayName; set => _displayName = value; }
         public string Description { get => _description; set => _description = value; }
         public Sprite Icon { get => _icon; set => _icon = value; }

@@ -17,6 +17,13 @@ namespace Game.Features.MagicSystem.Tests
     {
         private readonly List<UnityEngine.Object> _created = new List<UnityEngine.Object>();
 
+        private static void SetId(RuneDefinition rune, string id)
+        {
+            var serialized = new SerializedObject(rune);
+            serialized.FindProperty("_id").stringValue = id;
+            serialized.ApplyModifiedProperties();
+        }
+
         [TearDown]
         public void TearDown()
         {
@@ -34,7 +41,7 @@ namespace Game.Features.MagicSystem.Tests
         {
             var rune = ScriptableObject.CreateInstance<FormRune>();
             _created.Add(rune);
-            rune.Id = id;
+            SetId(rune, id);
             rune.Tags = tags;
             rune.DeliveryType = DeliveryType.Projectile;
             return rune;
@@ -44,7 +51,7 @@ namespace Game.Features.MagicSystem.Tests
         {
             var rune = ScriptableObject.CreateInstance<ElementRune>();
             _created.Add(rune);
-            rune.Id = id;
+            SetId(rune, id);
             rune.Tags = tags;
             rune.DamageType = Game.Features.Core.Combat.DamageType.Fire;
             rune.BaseDamage = 1f;
@@ -55,7 +62,7 @@ namespace Game.Features.MagicSystem.Tests
         {
             var rune = ScriptableObject.CreateInstance<ModifierRune>();
             _created.Add(rune);
-            rune.Id = id;
+            SetId(rune, id);
             rune.Tags = tags;
             rune.ModifierType = ModifierType.Split;
             return rune;
@@ -65,7 +72,7 @@ namespace Game.Features.MagicSystem.Tests
         {
             var rune = ScriptableObject.CreateInstance<AmplifierRune>();
             _created.Add(rune);
-            rune.Id = id;
+            SetId(rune, id);
             rune.Tags = tags;
             rune.AmplifierType = AmplifierType.Damage;
             return rune;
@@ -169,7 +176,7 @@ namespace Game.Features.MagicSystem.Tests
         {
             var rune = MakeForm("old");
             var library = MakeLibrary(rune);
-            rune.Id = "new";
+            SetId(rune, "new");
             library.RebuildIndex();
 
             Assert.AreSame(rune, library.GetById("new"));
@@ -254,20 +261,97 @@ namespace Game.Features.MagicSystem.Tests
         }
 
         [Test]
+        public void RuneLibrary_RuneWithEmptyId_IsExcludedAndReported()
+        {
+            var empty = MakeForm(string.Empty);
+            var valid = MakeForm("valid");
+            var library = MakeLibrary(empty, valid);
+
+            Assert.IsFalse(library.IsValid);
+            Assert.IsTrue(library.ValidationErrors.Contains(string.Empty));
+            LogAssert.Expect(LogType.Error, new Regex(".*"));
+            Assert.IsNull(library.GetById(string.Empty));
+            Assert.AreSame(valid, library.GetById("valid"));
+        }
+
+        [Test]
+        public void RuneLibrary_RuneWithWhitespaceId_IsExcludedAndReported()
+        {
+            var whitespace = MakeForm("   ");
+            SetId(whitespace, "   ");
+            var valid = MakeForm("valid");
+            var library = MakeLibrary(whitespace, valid);
+
+            Assert.IsFalse(library.IsValid);
+            Assert.IsTrue(library.ValidationErrors.Contains(string.Empty));
+            LogAssert.Expect(LogType.Error, new Regex(".*"));
+            Assert.IsNull(library.GetById("   "));
+            Assert.AreSame(valid, library.GetById("valid"));
+        }
+
+        [Test]
+        public void RuneLibrary_NullCatalogElement_IsSkippedWithWarning()
+        {
+            var valid = MakeForm("valid");
+            var library = ScriptableObject.CreateInstance<RuneLibrary>();
+            _created.Add(library);
+            var runes = new List<RuneDefinition> { null, valid };
+            var field = typeof(RuneLibrary).GetField("_runes", BindingFlags.NonPublic | BindingFlags.Instance);
+            field.SetValue(library, runes);
+
+            LogAssert.Expect(LogType.Warning, new Regex(".*"));
+            library.RebuildIndex();
+
+            Assert.AreEqual(2, library.Runes.Count);
+            Assert.AreSame(valid, library.GetById("valid"));
+        }
+
+        [Test]
+        public void RuneLibrary_RepairInvalidCatalog_ClearsErrors()
+        {
+            var duplicate = MakeForm("dup");
+            LogAssert.Expect(LogType.Error, new Regex(".*"));
+            var library = MakeLibrary(duplicate, duplicate);
+            Assert.IsFalse(library.IsValid);
+            Assert.IsTrue(library.ValidationErrors.Contains("dup"));
+
+            var runes = GetRunesList(library);
+            runes.RemoveAt(1);
+            library.RebuildIndex();
+
+            Assert.IsTrue(library.IsValid);
+            Assert.AreEqual(0, library.ValidationErrors.Count);
+        }
+
+        [Test]
+        public void RuneDefinition_IdChangeThroughSerializedObject_RebuildsIndex()
+        {
+            var rune = MakeForm("old");
+            var library = MakeLibrary(rune);
+
+            SetId(rune, "new");
+            library.RebuildIndex();
+
+            Assert.AreSame(rune, library.GetById("new"));
+            LogAssert.Expect(LogType.Error, new Regex(".*"));
+            Assert.IsNull(library.GetById("old"));
+        }
+        [Test]
         public void RuneLibrary_RealAssetRoundTrip_PreservesTagsAndReferences()
         {
-            string directory = "Assets/_Project/Data/Magic/Runes";
-            string formPath = directory + "/Test_RT_Form.asset";
-            string libraryPath = directory + "/Test_RT_Library.asset";
+            string unique = Guid.NewGuid().ToString("N");
+            string directory = "Assets/_Project/Tests/EditMode/MagicSystem/Runes/RT_" + unique;
+            string formPath = directory + "/Form.asset";
+            string libraryPath = directory + "/Library.asset";
             FormRune form = null;
             RuneLibrary library = null;
 
             try
             {
-                Directory.CreateDirectory("E:/Project-Medieval/" + directory);
+                AssetDatabase.CreateFolder("Assets/_Project/Tests/EditMode/MagicSystem/Runes", "RT_" + unique);
 
                 form = ScriptableObject.CreateInstance<FormRune>();
-                form.Id = "rt_form";
+                SetId(form, "rt_form");
                 form.Tags = MagicTag.Fire | MagicTag.Shrink;
                 form.DeliveryType = DeliveryType.Projectile;
                 AssetDatabase.CreateAsset(form, formPath);
@@ -291,13 +375,9 @@ namespace Game.Features.MagicSystem.Tests
             }
             finally
             {
-                if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(formPath) != null)
+                if (AssetDatabase.IsValidFolder(directory))
                 {
-                    AssetDatabase.DeleteAsset(formPath);
-                }
-                if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(libraryPath) != null)
-                {
-                    AssetDatabase.DeleteAsset(libraryPath);
+                    AssetDatabase.DeleteAsset(directory);
                 }
                 AssetDatabase.SaveAssets();
 
