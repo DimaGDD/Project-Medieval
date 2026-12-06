@@ -518,5 +518,65 @@ namespace Game.Features.MagicSystem.Tests
                 list.Add(SpellPresetErrorCode.TooManyRunes);
             });
         }
+        [Test]
+        public void SpellPresetValidator_DestroyedRune_ReturnsNullRune()
+        {
+            var destroyed = MakeForm("destroyed");
+            UnityEngine.Object.DestroyImmediate(destroyed);
+            var result = SpellPresetValidator.Validate(new List<RuneDefinition> { destroyed });
+            Assert.IsTrue(result.Errors.Contains(SpellPresetErrorCode.NullRune));
+        }
+
+        [Test]
+        public void SpellAssembly_MutationRejectsDestroyedRune()
+        {
+            var form = MakeForm("form");
+            var element = MakeElement("element");
+            var assembly = new SpellAssembly(new List<RuneDefinition> { form, element });
+            int version = assembly.Version;
+
+            var destroyed = MakeForm("destroyed");
+            UnityEngine.Object.DestroyImmediate(destroyed);
+
+            Assert.IsFalse(assembly.TryAddRune(destroyed));
+            Assert.IsFalse(assembly.TryReplaceRune(0, destroyed));
+            Assert.AreEqual(version, assembly.Version);
+            Assert.AreEqual(2, assembly.Runes.Count);
+        }
+
+        [Test]
+        public void SpellPreset_SerializedObjectListChange_DoesNotAffectExistingAssembly()
+        {
+            var form = MakeForm("form");
+            var element = MakeElement("element");
+            var preset = MakePreset(form, element);
+            var assembly = new SpellAssembly(preset);
+
+            var newRune = MakeModifier("modifier");
+            var serialized = new SerializedObject(preset);
+            var runesProperty = serialized.FindProperty("_runes");
+            runesProperty.arraySize = 3;
+            runesProperty.GetArrayElementAtIndex(2).objectReferenceValue = newRune;
+            serialized.ApplyModifiedProperties();
+
+            Assert.AreEqual(2, assembly.Runes.Count);
+
+            var newAssembly = new SpellAssembly(preset);
+            Assert.AreEqual(3, newAssembly.Runes.Count);
+            Assert.AreSame(newRune, newAssembly.Runes[2]);
+        }
+
+        [Test]
+        public void SpellAssembly_ConstructorPreservesSixRunesAndReportsTooMany()
+        {
+            var runes = new List<RuneDefinition>();
+            for (int i = 0; i < 6; i++)
+            {
+                runes.Add(MakeForm("form" + i));
+            }
+            var assembly = new SpellAssembly(runes);
+            Assert.AreEqual(6, assembly.Runes.Count);
+            Assert.IsTrue(assembly.Validate().Errors.Contains(SpellPresetErrorCode.TooManyRunes));
+        }
     }
 }
