@@ -1,17 +1,37 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace Game.Features.MagicSystem.Presets
 {
     public readonly struct SpellValidationResult
     {
-        public bool IsValid { get; }
-        public IReadOnlyList<SpellPresetErrorCode> Errors { get; }
+        private readonly bool _isValid;
+        private readonly ReadOnlyCollection<SpellPresetErrorCode> _errors;
 
-        private SpellValidationResult(bool isValid, IReadOnlyList<SpellPresetErrorCode> errors)
+        public bool IsValid => _isValid;
+
+        public IReadOnlyList<SpellPresetErrorCode> Errors =>
+            _errors ?? new List<SpellPresetErrorCode>().AsReadOnly();
+
+        private SpellValidationResult(bool isValid, IEnumerable<SpellPresetErrorCode> errors)
         {
-            IsValid = isValid;
-            Errors = errors ?? Array.Empty<SpellPresetErrorCode>();
+            _isValid = isValid;
+
+            var distinct = new List<SpellPresetErrorCode>();
+            var seen = new HashSet<SpellPresetErrorCode>();
+            if (errors != null)
+            {
+                foreach (var error in errors)
+                {
+                    if (seen.Add(error))
+                    {
+                        distinct.Add(error);
+                    }
+                }
+            }
+
+            _errors = distinct.AsReadOnly();
         }
 
         public static SpellValidationResult Valid()
@@ -26,19 +46,7 @@ namespace Game.Features.MagicSystem.Presets
 
         public static SpellValidationResult Invalid(IEnumerable<SpellPresetErrorCode> errors)
         {
-            var distinct = new List<SpellPresetErrorCode>();
-            var seen = new HashSet<SpellPresetErrorCode>();
-            if (errors != null)
-            {
-                foreach (var error in errors)
-                {
-                    if (seen.Add(error))
-                    {
-                        distinct.Add(error);
-                    }
-                }
-            }
-            return new SpellValidationResult(distinct.Count == 0, distinct);
+            return new SpellValidationResult(false, errors);
         }
     }
 }
