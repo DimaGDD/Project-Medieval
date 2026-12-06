@@ -595,6 +595,114 @@ namespace Game.Features.MagicSystem.Tests
         }
 
         [Test]
+        public void SpellCompiler_AmplifierClampsAfterFirstAmplifier()
+        {
+            var form = MakeForm("form");
+            var element = MakeElement("element");
+            element.BaseDamage = 5f;
+            var first = MakeAmplifier("amp1", 0f, -100);
+            var second = MakeAmplifier("amp2", 0f, 3);
+            var result = SpellCompiler.Compile(MakeAssembly(form, element, first, second));
+            Assert.IsTrue(result.IsSuccess);
+            Assert.AreEqual(3f, result.Graph.Damages[0].Amount, 0.0001f);
+        }
+
+        [Test]
+        public void SpellCompiler_AggregateTags_IncludesAmplifierTagAndNotAutomaticSplitTag()
+        {
+            var form = MakeForm("form", MagicTag.Projectile);
+            var element = MakeElement("element", MagicTag.Fire);
+            var split = MakeModifier("split", ModifierType.Split, 3f, MagicTag.None);
+            var amplifier = MakeAmplifier("amp", 0.2f, 2, MagicTag.Shrink);
+            var result = SpellCompiler.Compile(MakeAssembly(form, element, split, amplifier));
+            Assert.IsTrue(result.IsSuccess);
+            Assert.IsTrue((result.Graph.AggregateTags & MagicTag.Shrink) != 0);
+            Assert.IsFalse((result.Graph.AggregateTags & MagicTag.Split) != 0);
+        }
+
+        [Test]
+        public void SpellCompiler_IndependentCompilationsWithStatusAndModifiers_AreContentEqual()
+        {
+            var status = MakeStatus("status", MagicTag.Burn);
+
+            var form1 = MakeForm("form1", MagicTag.Projectile);
+            var element1 = MakeElement("element1", MagicTag.Fire);
+            element1.OnHitStatus = status;
+            element1.StatusStacks = 2;
+            var split1 = MakeModifier("split1", ModifierType.Split, 4f, MagicTag.Split);
+            var homing1 = MakeModifier("homing1", ModifierType.Homing, 9f);
+            var amplifier1 = MakeAmplifier("amp1", 0.25f, 1, MagicTag.Shrink);
+            var result1 = SpellCompiler.Compile(MakeAssembly(form1, element1, split1, homing1, amplifier1));
+
+            var form2 = MakeForm("form2", MagicTag.Projectile);
+            var element2 = MakeElement("element2", MagicTag.Fire);
+            element2.OnHitStatus = status;
+            element2.StatusStacks = 2;
+            var split2 = MakeModifier("split2", ModifierType.Split, 4f, MagicTag.Split);
+            var homing2 = MakeModifier("homing2", ModifierType.Homing, 9f);
+            var amplifier2 = MakeAmplifier("amp2", 0.25f, 1, MagicTag.Shrink);
+            var result2 = SpellCompiler.Compile(MakeAssembly(form2, element2, split2, homing2, amplifier2));
+
+            Assert.IsTrue(result1.IsSuccess && result2.IsSuccess);
+            Assert.AreNotSame(result1.Graph, result2.Graph);
+
+            Assert.AreEqual(result1.Graph.Delivery.Type, result2.Graph.Delivery.Type);
+            Assert.AreEqual(result1.Graph.Delivery.Speed, result2.Graph.Delivery.Speed);
+            Assert.AreEqual(result1.Graph.Delivery.Range, result2.Graph.Delivery.Range);
+            Assert.AreEqual(result1.Graph.Delivery.Radius, result2.Graph.Delivery.Radius);
+            Assert.AreEqual(result1.Graph.Delivery.Duration, result2.Graph.Delivery.Duration);
+            Assert.AreEqual(result1.Graph.Delivery.ProjectileCount, result2.Graph.Delivery.ProjectileCount);
+
+            Assert.AreEqual(result1.Graph.Damages.Count, result2.Graph.Damages.Count);
+            for (int i = 0; i < result1.Graph.Damages.Count; i++)
+            {
+                Assert.AreEqual(result1.Graph.Damages[i].Type, result2.Graph.Damages[i].Type);
+                Assert.AreEqual(result1.Graph.Damages[i].Amount, result2.Graph.Damages[i].Amount);
+            }
+
+            Assert.AreEqual(result1.Graph.Statuses.Count, result2.Graph.Statuses.Count);
+            for (int i = 0; i < result1.Graph.Statuses.Count; i++)
+            {
+                Assert.AreSame(result1.Graph.Statuses[i].Status, result2.Graph.Statuses[i].Status);
+                Assert.AreEqual(result1.Graph.Statuses[i].Stacks, result2.Graph.Statuses[i].Stacks);
+            }
+
+            Assert.AreEqual(result1.Graph.Modifiers.Count, result2.Graph.Modifiers.Count);
+            for (int i = 0; i < result1.Graph.Modifiers.Count; i++)
+            {
+                Assert.AreEqual(result1.Graph.Modifiers[i].Type, result2.Graph.Modifiers[i].Type);
+                Assert.AreEqual(result1.Graph.Modifiers[i].Value, result2.Graph.Modifiers[i].Value);
+            }
+
+            Assert.AreEqual(result1.Graph.AggregateTags, result2.Graph.AggregateTags);
+        }
+
+        [Test]
+        public void SpellCompilationCache_RuneParameterChangeRequiresInvalidation()
+        {
+            var form = MakeForm("form");
+            var element = MakeElement("element");
+            var assembly = MakeAssembly(form, element);
+            var cache = new SpellCompilationCache(assembly);
+
+            var first = cache.GetOrCompile();
+            Assert.IsTrue(first.IsSuccess);
+            float oldSpeed = first.Graph.Delivery.Speed;
+
+            form.BaseSpeed = 999f;
+
+            var cached = cache.GetOrCompile();
+            Assert.AreSame(first, cached);
+            Assert.AreEqual(oldSpeed, cached.Graph.Delivery.Speed);
+
+            cache.Invalidate();
+            var recompiled = cache.GetOrCompile();
+            Assert.IsTrue(recompiled.IsSuccess);
+            Assert.AreNotSame(first, recompiled);
+            Assert.AreEqual(999f, recompiled.Graph.Delivery.Speed);
+        }
+
+        [Test]
         public void SpellCompiler_NullStatus_NoStatusTags()
         {
             var form = MakeForm("form", MagicTag.Projectile);
