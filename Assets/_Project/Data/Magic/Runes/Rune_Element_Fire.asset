@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9affd0aacfbd6d428e8dfb6b3e48cef, type: 3}
+  m_Name: Rune_Element_Fire
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Data.Runes.ElementRune
+  _id: rune_element_fire
+  _displayName: Fire Element
+  _description: 
+  _icon: {fileID: 0}
+  _weight: 1
+  _tags: 1024
+  _damageType: 1
+  _baseDamage: 10
+  _onHitStatus: {fileID: 0}
+  _statusStacks: 1

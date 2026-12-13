@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0400dab726e7d948b1fb84bf76c991c, type: 3}
+  m_Name: Rune_Amplifier_Damage
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Data.Runes.AmplifierRune
+  _id: rune_amplifier_damage
+  _displayName: Damage Amplifier
+  _description: 
+  _icon: {fileID: 0}
+  _weight: 1
+  _tags: 0
+  _amplifierType: 0
+  _multiplier: 0.2
+  _flatBonus: 0
