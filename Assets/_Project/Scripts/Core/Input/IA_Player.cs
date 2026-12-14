@@ -123,6 +123,16 @@ namespace Game.Core.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Interact"",
+                    ""type"": ""Button"",
+                    ""id"": ""6318298f-b0bd-4afa-ad19-400e4e2b8f12"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -202,6 +212,17 @@ namespace Game.Core.Input
                     ""action"": ""Jump"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""010e096c-74d2-459d-bafa-0fd4068822a4"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";S_PlayerMain"",
+                    ""action"": ""Interact"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -230,6 +251,7 @@ namespace Game.Core.Input
             m_AM_PlayerMain_Look = m_AM_PlayerMain.FindAction("Look", throwIfNotFound: true);
             m_AM_PlayerMain_Move = m_AM_PlayerMain.FindAction("Move", throwIfNotFound: true);
             m_AM_PlayerMain_Jump = m_AM_PlayerMain.FindAction("Jump", throwIfNotFound: true);
+            m_AM_PlayerMain_Interact = m_AM_PlayerMain.FindAction("Interact", throwIfNotFound: true);
         }
 
         ~@IA_Player()
@@ -313,6 +335,7 @@ namespace Game.Core.Input
         private readonly InputAction m_AM_PlayerMain_Look;
         private readonly InputAction m_AM_PlayerMain_Move;
         private readonly InputAction m_AM_PlayerMain_Jump;
+        private readonly InputAction m_AM_PlayerMain_Interact;
         /// <summary>
         /// Provides access to input actions defined in input action map "AM_PlayerMain".
         /// </summary>
@@ -336,6 +359,10 @@ namespace Game.Core.Input
             /// Provides access to the underlying input action "AM_PlayerMain/Jump".
             /// </summary>
             public InputAction @Jump => m_Wrapper.m_AM_PlayerMain_Jump;
+            /// <summary>
+            /// Provides access to the underlying input action "AM_PlayerMain/Interact".
+            /// </summary>
+            public InputAction @Interact => m_Wrapper.m_AM_PlayerMain_Interact;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -371,6 +398,9 @@ namespace Game.Core.Input
                 @Jump.started += instance.OnJump;
                 @Jump.performed += instance.OnJump;
                 @Jump.canceled += instance.OnJump;
+                @Interact.started += instance.OnInteract;
+                @Interact.performed += instance.OnInteract;
+                @Interact.canceled += instance.OnInteract;
             }
 
             /// <summary>
@@ -391,6 +421,9 @@ namespace Game.Core.Input
                 @Jump.started -= instance.OnJump;
                 @Jump.performed -= instance.OnJump;
                 @Jump.canceled -= instance.OnJump;
+                @Interact.started -= instance.OnInteract;
+                @Interact.performed -= instance.OnInteract;
+                @Interact.canceled -= instance.OnInteract;
             }
 
             /// <summary>
@@ -465,6 +498,13 @@ namespace Game.Core.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnJump(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnInteract(InputAction.CallbackContext context);
         }
     }
 }
