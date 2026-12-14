@@ -129,6 +129,7 @@ GameObject:
   - component: {fileID: 5695153587291723317}
   - component: {fileID: 2067002084041196098}
   - component: {fileID: 3191018250951625907}
+  - component: {fileID: 6510584466772282334}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -276,7 +277,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b97f38b8ee61c2d44af174b3c9c27997, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Features.Player::Game.Features.Player.PlayerInputHandler
-  _inputActions: {fileID: 11400000, guid: f625d24a3b1a5cc4aa994a816c99020d, type: 2}
 --- !u!114 &5695153587291723317
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -305,6 +305,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Features.Player::Game.Features.Player.PlayerMovement
   _cameraTransform: {fileID: 0}
   _movementData: {fileID: 11400000, guid: cdcb6db5e072e4749a6cf8f2df8ccc86, type: 2}
+  _stats: {fileID: 0}
 --- !u!114 &3191018250951625907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -317,4 +318,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e48ec918f3502fb42b7f3b3f07319e95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Features.Player::Game.Features.Player.PlayerHealth
-  _maxHealth: 100
+--- !u!114 &6510584466772282334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3221619114112010271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1456e38090923c42870509204684ce0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Features.InteractSystem::Game.Features.InteractSystem.PlayerInteractor
+  _radius: 2
+  _interactableMask:
+    serializedVersion: 2
+    m_Bits: 128
+  _scanInterval: 0.1

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Game.Core.Input;
@@ -6,7 +7,8 @@ namespace Game.Features.Player
 {
     public class PlayerInputHandler : MonoBehaviour
     {
-        public event System.Action JumpPressed;
+        public event Action JumpPressed;
+        public event Action InteractPressed;
 
         private IA_Player _controls;
 
@@ -16,6 +18,7 @@ namespace Game.Features.Player
         private InputAction _lookAction;
         private InputAction _moveAction;
         private InputAction _jumpAction;
+        private InputAction _interactAction;
 
         private void Awake()
         {
@@ -24,6 +27,7 @@ namespace Game.Features.Player
             _lookAction = _controls.AM_PlayerMain.Look;
             _moveAction = _controls.AM_PlayerMain.Move;
             _jumpAction = _controls.AM_PlayerMain.Jump;
+            _interactAction = _controls.AM_PlayerMain.Interact;
         }
 
         private void OnEnable()
@@ -31,11 +35,13 @@ namespace Game.Features.Player
             _controls.AM_PlayerMain.Enable();
 
             _jumpAction.performed += OnJumpPerformed;
+            _interactAction.performed += OnInteractPerformed;
         }
 
         private void OnDisable()
         {
             _jumpAction.performed -= OnJumpPerformed;
+            _interactAction.performed -= OnInteractPerformed;
 
             _controls.AM_PlayerMain.Disable();
         }
@@ -54,6 +60,11 @@ namespace Game.Features.Player
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
             JumpPressed?.Invoke();
+        }
+
+        private void OnInteractPerformed(InputAction.CallbackContext context)
+        {
+            InteractPressed?.Invoke();
         }
     }
 }
