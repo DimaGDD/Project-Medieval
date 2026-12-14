@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Game.Core.Input;
 
 namespace Game.Features.Player
 {
@@ -7,28 +8,52 @@ namespace Game.Features.Player
     {
         public event System.Action JumpPressed;
 
-        [SerializeField] private SO_InputActions _inputActions;
+        private IA_Player _controls;
 
         public Vector2 LookInput { get; private set; }
         public Vector2 MoveInput { get; private set;  }
 
-        private InputActionReference _lookAction;
-        private InputActionReference _moveAction;
-        private InputActionReference _jumpAction;
+        private InputAction _lookAction;
+        private InputAction _moveAction;
+        private InputAction _jumpAction;
 
         private void Awake()
         {
-            _lookAction = _inputActions.LookInput;
-            _moveAction = _inputActions.MoveInput;
-            _jumpAction = _inputActions.JumpInput;
+            _controls = new IA_Player();
 
-            _jumpAction.action.performed += ctx => JumpPressed?.Invoke();
+            _lookAction = _controls.AM_PlayerMain.Look;
+            _moveAction = _controls.AM_PlayerMain.Move;
+            _jumpAction = _controls.AM_PlayerMain.Jump;
+        }
+
+        private void OnEnable()
+        {
+            _controls.AM_PlayerMain.Enable();
+
+            _jumpAction.performed += OnJumpPerformed;
+        }
+
+        private void OnDisable()
+        {
+            _jumpAction.performed -= OnJumpPerformed;
+
+            _controls.AM_PlayerMain.Disable();
+        }
+
+        private void OnDestroy()
+        {
+            _controls.Dispose();
         }
 
         private void Update()
         {
-            MoveInput = _moveAction.action.ReadValue<Vector2>();
-            LookInput = _lookAction.action.ReadValue<Vector2>();
+            MoveInput = _moveAction.ReadValue<Vector2>();
+            LookInput = _lookAction.ReadValue<Vector2>();
+        }
+
+        private void OnJumpPerformed(InputAction.CallbackContext context)
+        {
+            JumpPressed?.Invoke();
         }
     }
 }
