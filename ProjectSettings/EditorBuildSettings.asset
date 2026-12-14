@@ -15,5 +15,5 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/TestSceneDanek.unity
     guid: 2e0182e9ce6783d469c013a382bc51d1
   m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 0d17fb29b3f45404e82bf07420cf8ef6, type: 3}
   m_UseUCBPForAssetBundles: 0
