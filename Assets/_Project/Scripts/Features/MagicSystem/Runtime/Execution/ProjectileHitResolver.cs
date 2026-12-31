@@ -1,0 +1,44 @@
+using Game.Features.Core.Combat;
+using Game.Features.MagicSystem.Graph;
+using Game.Features.MagicSystem.Statuses;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace Game.Features.MagicSystem.Execution
+{
+    internal static class ProjectileHitResolver
+    {
+        private static readonly ProfilerMarker HitMarker = new ProfilerMarker("Magic.Hit");
+
+        internal static void Resolve(Collider collider, Vector3 point, Vector3 normal, Vector3 direction,
+            EffectGraph graph, in CastContext cast)
+        {
+            using var scope = HitMarker.Auto();
+            var target = collider.GetComponentInParent<IDamageable>() as Component;
+            if (!target) return;
+
+            var node = graph.Damages[0];
+            var result = ((IDamageable)target).TakeDamage(new DamageContext
+            {
+                BaseAmount = node.Amount,
+                Type = node.Type,
+                Source = cast.Caster,
+                Target = target.gameObject,
+                Tags = graph.AggregateTags,
+                HitPoint = point,
+                HitNormal = normal,
+                Direction = direction
+            });
+
+            if (graph.Statuses.Count == 0 || !(result.FinalDamage > 0f) || result.WasDodged ||
+                result.Killed || !target || !target.TryGetComponent<StatusController>(out var controller))
+                return;
+
+            for (int i = 0; i < graph.Statuses.Count && controller; i++)
+            {
+                var status = graph.Statuses[i];
+                controller.ApplyStatus(status.Status, cast.StatusSource, status.Stacks);
+            }
+        }
+    }
+}
