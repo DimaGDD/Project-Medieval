@@ -19,7 +19,7 @@ MonoBehaviour:
   _weight: 1
   _tags: 1
   _deliveryType: 0
-  _baseSpeed: 10
+  _baseSpeed: 15
   _baseRange: 20
   _baseRadius: 1
   _baseDuration: 0

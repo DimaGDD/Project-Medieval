@@ -125,7 +125,7 @@ namespace Game.Features.MagicSystem.Graph
                 }
                 if (mod.ModifierType == ModifierType.Homing)
                 {
-                    if (!IsFinite(mod.Value))
+                    if (!IsFinite(mod.Value) || mod.Value <= 0f)
                     {
                         errors.Add(SpellCompilationErrorCode.InvalidModifier);
                     }

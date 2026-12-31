@@ -1,4 +1,7 @@
 using Game.Features.MagicSystem.Graph;
+using Game.Features.MagicSystem.Modifiers;
+using Game.Features.MagicSystem.Targeting;
+using Game.Features.MagicSystem.Presentation;
 using UnityEngine;
 
 namespace Game.Features.MagicSystem.Execution
@@ -16,7 +19,23 @@ namespace Game.Features.MagicSystem.Execution
         private Transform _caster;
         private Vector3 _direction;
         private float _remaining;
+        private float _fanTime;
         private bool _flying;
+        private bool _reserved;
+        private Vector3 _origin;
+        internal ProjectileVolley Volley { get; private set; }
+        internal int Index { get; private set; }
+        internal ProjectileView View;
+        public MagicTarget Target => Volley?.Target(Index);
+        internal Vector3 Position => _reserved ? _origin : _body.position;
+
+        internal void Reserve(ProjectileVolley volley, int index, Vector3 origin)
+        {
+            Volley = volley;
+            Index = index;
+            _origin = origin;
+            _reserved = true;
+        }
 
         internal void Initialize(ProjectilePool owner, Rigidbody body, SphereCollider trigger)
         {
@@ -27,12 +46,14 @@ namespace Game.Features.MagicSystem.Execution
 
         void ISpellDelivery.Launch(EffectGraph graph, in CastContext context)
         {
-            if (_flying) throw new System.InvalidOperationException("Projectile already in flight.");
+            if (!_reserved) throw new System.InvalidOperationException("Projectile not reserved.");
+            _reserved = false;
             _flying = true;
             _graph = graph;
             _context = context;
             _caster = context.Caster.SourceObject.transform;
-            _direction = context.Direction.normalized;
+            _direction = Volley.Slots[Index].Direction;
+            _fanTime = Volley.Count > 1 ? 0.08f : 0f;
             var d = graph.Delivery;
             _remaining = Mathf.Min(d.Range / d.Speed, _owner.Timeout);
             _trigger.radius = Mathf.Max(d.Radius, 0.0001f);
@@ -40,6 +61,7 @@ namespace Game.Features.MagicSystem.Execution
             transform.position = context.Origin;
             gameObject.SetActive(true);
             _body.position = context.Origin;
+            if (View) View.Begin();
 
             int count = Physics.OverlapSphereNonAlloc(context.Origin, d.Radius, _overlaps,
                 _owner.HitMask, QueryTriggerInteraction.Collide);
@@ -62,6 +84,8 @@ namespace Game.Features.MagicSystem.Execution
 
         internal void Step(float dt)
         {
+            if (_fanTime > 0) _fanTime -= dt;
+            else if (Volley.Groups > 0) _direction = HomingModifier.Steer(this, _direction, _owner.TurnSpeed * dt);
             var d = _graph.Delivery;
             float distance = Mathf.Min(dt, _remaining) * d.Speed;
             var start = _body.position;
@@ -127,10 +151,12 @@ namespace Game.Features.MagicSystem.Execution
 
         private void Finish(Collider other, Vector3 point, Vector3 normal)
         {
-            if (!_flying) return;
+            if (!_flying && !_reserved) return;
+            _reserved = false;
             _flying = false;
             _trigger.enabled = false;
             _owner.Retire(this);
+            Volley = null;
             try
             {
                 if (other) ProjectileHitResolver.Resolve(other, point, normal, _direction, _graph, in _context);
@@ -142,6 +168,7 @@ namespace Game.Features.MagicSystem.Execution
                 _context = default;
                 _direction = default;
                 _remaining = 0;
+                if (View) View.End();
                 gameObject.SetActive(false);
             }
         }

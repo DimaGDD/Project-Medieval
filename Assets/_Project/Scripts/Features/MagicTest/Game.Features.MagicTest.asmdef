@@ -1,0 +1,4 @@
+{
+    "name": "Game.Features.MagicTest",
+    "references": ["Game.Features.Core", "Game.Features.MagicSystem", "Unity.InputSystem"]
+}

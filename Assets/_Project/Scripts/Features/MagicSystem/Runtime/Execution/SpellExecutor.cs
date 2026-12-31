@@ -1,6 +1,7 @@
 using System;
 using Game.Features.MagicSystem.Data.Runes;
 using Game.Features.MagicSystem.Graph;
+using Game.Features.MagicSystem.Modifiers;
 using Unity.Profiling;
 using UnityEngine;
 
@@ -19,9 +20,9 @@ namespace Game.Features.MagicSystem.Execution
             if (!_pool || !_pool.isActiveAndEnabled)
                 throw new InvalidOperationException("SpellExecutor needs an active projectile pool.");
             var d = graph?.Delivery ?? throw new ArgumentException("Missing delivery.", nameof(graph));
-            if (d.Type != DeliveryType.Projectile || d.ProjectileCount != 1 ||
-                graph.Modifiers.Count != 0 || graph.Damages.Count != 1)
-                throw new NotSupportedException("Expected one unmodified projectile and one damage node.");
+            if (d.Type != DeliveryType.Projectile || graph.Damages.Count != 1)
+                throw new NotSupportedException("Expected projectile delivery and one damage node.");
+            ProjectileModifierPipeline.Validate(graph);
 
             var damage = graph.Damages[0];
             if (!Positive(d.Speed) || !Positive(d.Range) || !float.IsFinite(d.Radius) || d.Radius < 0 ||
@@ -37,13 +38,7 @@ namespace Game.Features.MagicSystem.Execution
                 context.StatusSource.SourceObject != context.Caster.SourceObject))
                 throw new ArgumentException("Supply a persistent status source for this caster.", nameof(context));
 
-            var shot = _pool.Rent();
-            try { ((ISpellDelivery)shot).Launch(graph, in context); }
-            catch
-            {
-                shot.Cancel();
-                throw;
-            }
+            _pool.Launch(graph, in context);
         }
 
         private static bool Positive(float value) => float.IsFinite(value) && value > 0;

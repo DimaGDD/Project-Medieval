@@ -10,6 +10,7 @@ namespace Game.Features.MagicSystem.Execution
     {
         private readonly IDamageSource _caster;
         public CasterStatusSource(IDamageSource caster) => _caster = caster;
+        public IDamageSource Caster => _caster;
         public GameObject SourceObject => _caster.SourceObject;
         public MagicTag SourceTags => _caster.Tags;
     }

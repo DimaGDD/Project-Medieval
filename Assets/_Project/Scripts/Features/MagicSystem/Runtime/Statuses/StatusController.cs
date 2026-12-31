@@ -147,10 +147,12 @@ namespace Game.Features.MagicSystem.Statuses
                 var inst = _active[i];
                 var def = inst.Definition;
 
+                // A long frame must not apply ticks beyond the expiration boundary.
+                float elapsed = Mathf.Clamp(inst.RemainingTime, 0f, deltaTime);
                 inst.RemainingTime -= deltaTime;
-                inst.TickTimer -= deltaTime;
+                inst.TickTimer -= elapsed;
 
-                while (inst.TickTimer <= 0f)
+                while (inst.TickTimer <= 0.000001f && def.TickInterval > 0f)
                 {
                     RunEffects(def.OnTickEffects, inst);
                     OnStatusTicked?.Invoke(inst);

@@ -19,6 +19,6 @@ MonoBehaviour:
   _weight: 1
   _tags: 1024
   _damageType: 1
-  _baseDamage: 10
-  _onHitStatus: {fileID: 0}
+  _baseDamage: 20
+  _onHitStatus: {fileID: 11400000, guid: 450302a49c2724c4b9649418aade95cf, type: 2}
   _statusStacks: 1
