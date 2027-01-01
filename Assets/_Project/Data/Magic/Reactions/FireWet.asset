@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94805a8ee9bec8245bcd5791d731b931, type: 3}
+  m_Name: FireWet
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Reactions.ReactionRule
+  Id: fire_wet
+  _requiredTagA: 1024
+  _requiredTagB: 17179869184
+  Priority: 0
+  Outcomes:
+  - Action: 5
+    Repeat: 1
+    Status: {fileID: 11400000, guid: 450302a49c2724c4b9649418aade95cf, type: 2}
+    Stacks: 0
+    Duration: 0
+    ResourceId: 
+    DamageType: 0
+    Damage: 0
+    _damageTags: 0
+  - Action: 0
+    Repeat: 1
+    Status: {fileID: 11400000, guid: 450302a49c2724c4b9649418aade95cf, type: 2}
+    Stacks: 0
+    Duration: 0
+    ResourceId: 
+    DamageType: 0
+    Damage: 0
+    _damageTags: 0
+  - Action: 0
+    Repeat: 1
+    Status: {fileID: 11400000, guid: 00bba45de1e68ac49b1aa4931b511a30, type: 2}
+    Stacks: 0
+    Duration: 0
+    ResourceId: 
+    DamageType: 0
+    Damage: 0
+    _damageTags: 0
+  - Action: 2
+    Repeat: 0
+    Status: {fileID: 0}
+    Stacks: 0
+    Duration: 0
+    ResourceId: Steam
+    DamageType: 0
+    Damage: 0
+    _damageTags: 0
+  - Action: 1
+    Repeat: 0
+    Status: {fileID: 11400000, guid: 447bcd5b2b1f1cd4ebbb77688c83e101, type: 2}
+    Stacks: 1
+    Duration: 3
+    ResourceId: 
+    DamageType: 0
+    Damage: 0
+    _damageTags: 0
+  CooldownPerTarget: 0.1

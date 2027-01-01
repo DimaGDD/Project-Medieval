@@ -2,6 +2,7 @@ using System;
 using Game.Features.Core.Combat;
 using Game.Features.Core.Tags;
 using Game.Features.MagicSystem.Presentation;
+using Game.Features.MagicSystem.Reactions;
 using Game.Features.MagicSystem.Statuses;
 using Game.Features.MagicSystem.Targeting;
 using UnityEngine;
@@ -9,12 +10,27 @@ using UnityEngine;
 namespace Game.Features.MagicTest
 {
     [RequireComponent(typeof(StatusController), typeof(MagicTarget), typeof(BurnView))]
-    public sealed class MagicTrainingDummy : MonoBehaviour, IDamageable
+    public sealed class MagicTrainingDummy : MonoBehaviour, IDamageable, ISurfaceRequestSink
     {
         public const int MaxHealth = 200;
         public float Health { get; private set; } = MaxHealth;
         public event Action<DamageContext, DamageResult> OnHit;
         public bool LogDamage = true;
+        public StatusDefinition Wet, Blind;
+        public int SteamRequests { get; private set; }
+        public bool IsWet => _statuses && _statuses.HasStatus(Wet);
+        public bool IsBlind => _statuses && _statuses.HasStatus(Blind);
+
+        public void Soak(IStatusSource source)
+        {
+            if (isActiveAndEnabled && Health > 0) _statuses.ApplyStatus(Wet, source);
+        }
+
+        public void Request(in SurfaceRequest request)
+        {
+            if (request.Id == "Steam") SteamRequests++;
+            if (LogDamage) Debug.Log($"[{name}] Surface request {request.Id} at {request.Position}", this);
+        }
         public BurnView View { get; private set; }
         private Vector3 _home;
         private Collider _body;
@@ -62,6 +78,10 @@ namespace Game.Features.MagicTest
         public void ResetTarget()
         {
             gameObject.SetActive(true);
+            if (TryGetComponent<ReactionReceiver>(out var reactions)) reactions.ResetState();
+            SteamRequests = 0;
+            _statuses.RemoveStatus(Wet);
+            _statuses.RemoveStatus(Blind);
             _statuses.RemoveStatus(View.Burn);
             Health = MaxHealth;
             _target.Alive = _body.enabled = true;

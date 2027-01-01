@@ -31,6 +31,7 @@ namespace Game.Features.MagicTest
             var keys = Keyboard.current;
             if (!_caster.Ready || keys == null) return;
             if (keys.spaceKey.wasPressedThisFrame) _caster.Cast();
+            if (keys.wKey.wasPressedThisFrame) _caster.Targets[0].Soak(_caster);
             if (keys.tabKey.wasPressedThisFrame) _caster.Focus = !_caster.Focus;
             if (keys.rKey.wasPressedThisFrame) ResetRange();
             int turn = (keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0);
@@ -87,11 +88,14 @@ namespace Game.Features.MagicTest
                 Box(new Rect(px - 72, py, 144 * target.Health / 200f, 5), new Color(0.35f, 0.87f, 0.76f));
                 if (target.View.Stacks > 0)
                     Label(new Rect(px - 75, py - 55, 150, 25), $"Горение  ×{target.View.Stacks}", 16, Gold, true);
+                if (target.IsWet || target.IsBlind)
+                    Label(new Rect(px - 85, py - 80, 170, 25), target.IsWet ? "Мокрая цель" : "Ослепление", 16, Mist, true);
             }
 
             Box(new Rect(x - 9, y - 1, 18, 2), Color.white);
             Box(new Rect(x - 1, y - 9, 2, 18), Color.white);
-            Label(new Rect(x - 280, h - 158, 560, 28), "A / D    Поворот прицела", 15, Mist);
+            Label(new Rect(x - 350, h - 158, 700, 28),
+                $"A / D    Поворот прицела      W    Намочить A      Пар (A)    {_caster.Targets[0].SteamRequests}", 15, Mist);
             if (Button(new Rect(x - 392, h - 122, 318, 44),
                 _caster.Focus ? "Tab    Homing → Split   /   Фокус" : "Tab    Split → Homing   /   Веер"))
                 _caster.Focus = !_caster.Focus;

@@ -4,6 +4,7 @@ namespace Game.Features.MagicSystem.Statuses
 {
     public class StatusInstance
     {
+        internal bool Removed;
         public StatusDefinition Definition;
         public int Stacks;
         public float RemainingTime;

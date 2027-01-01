@@ -3,8 +3,15 @@ using Game.Features.Core.Tags;
 
 namespace Game.Features.Core.Combat
 {
+    // Borrowed only for the synchronous TakeDamage / OnHit call.
+    public interface IHitStatusFilter
+    {
+        void Suppress(string statusId);
+    }
+
     public struct DamageContext
     {
+        public IHitStatusFilter StatusFilter;
         public float BaseAmount;
         public DamageType Type;
         public MagicTag Tags;

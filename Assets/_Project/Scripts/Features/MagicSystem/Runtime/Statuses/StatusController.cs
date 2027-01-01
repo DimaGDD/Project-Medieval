@@ -15,6 +15,7 @@ namespace Game.Features.MagicSystem.Statuses
         public event Action<StatusInstance> OnStatusTicked;
 
         private readonly List<StatusInstance> _active = new List<StatusInstance>();
+        private readonly List<StatusInstance> _tickSnapshot = new();
         private TagMask _aggregateTags;
         private bool _aggregateDirty = true;
 
@@ -97,6 +98,7 @@ namespace Game.Features.MagicSystem.Statuses
                 if (_active[i].Definition != def) continue;
                 var inst = _active[i];
                 _active.RemoveAt(i);
+                inst.Removed = true;
                 _aggregateDirty = true;
                 OnStatusRemoved?.Invoke(inst);
             }
@@ -141,10 +143,13 @@ namespace Game.Features.MagicSystem.Statuses
 
         public void Tick(float deltaTime)
         {
-            int i = 0;
-            while (i < _active.Count)
+            // A tick can synchronously hit the owner and remove or add statuses.
+            // New instances start ticking next frame, removed instances stop immediately.
+            _tickSnapshot.Clear();
+            _tickSnapshot.AddRange(_active);
+            foreach (var inst in _tickSnapshot)
             {
-                var inst = _active[i];
+                if (inst.Removed) continue;
                 var def = inst.Definition;
 
                 // A long frame must not apply ticks beyond the expiration boundary.
@@ -155,22 +160,23 @@ namespace Game.Features.MagicSystem.Statuses
                 while (inst.TickTimer <= 0.000001f && def.TickInterval > 0f)
                 {
                     RunEffects(def.OnTickEffects, inst);
+                    if (inst.Removed) break;
                     OnStatusTicked?.Invoke(inst);
+                    if (inst.Removed) break;
                     inst.TickTimer += def.TickInterval;
                 }
 
-                if (inst.RemainingTime <= 0f)
+                if (!inst.Removed && inst.RemainingTime <= 0f)
                 {
                     RunEffects(def.OnExpireEffects, inst);
-                    _active.RemoveAt(i);
+                    if (inst.Removed) continue;
+                    _active.Remove(inst);
+                    inst.Removed = true;
                     _aggregateDirty = true;
                     OnStatusRemoved?.Invoke(inst);
                 }
-                else
-                {
-                    i++;
-                }
             }
+            _tickSnapshot.Clear();
         }
 
         private void OnEnable()
@@ -186,7 +192,7 @@ namespace Game.Features.MagicSystem.Statuses
         private static void RunEffects(StatusEffect[] effects, StatusInstance instance)
         {
             if (effects == null) return;
-            for (int i = 0; i < effects.Length; i++)
+            for (int i = 0; i < effects.Length && !instance.Removed; i++)
             {
                 if (effects[i] != null)
                 {

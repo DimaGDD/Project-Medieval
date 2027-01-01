@@ -10489,6 +10489,7 @@ GameObject:
   - component: {fileID: 721696524}
   - component: {fileID: 721696523}
   - component: {fileID: 721696522}
+  - component: {fileID: 721696528}
   m_Layer: 6
   m_Name: A
   m_TagString: Untagged
@@ -10509,6 +10510,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Features.MagicTest::Game.Features.MagicTest.MagicTrainingDummy
   LogDamage: 1
+  Wet: {fileID: 11400000, guid: 00bba45de1e68ac49b1aa4931b511a30, type: 2}
+  Blind: {fileID: 11400000, guid: 447bcd5b2b1f1cd4ebbb77688c83e101, type: 2}
 --- !u!114 &721696523
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10608,6 +10611,21 @@ Transform:
   - {fileID: 2129972842}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &721696528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 721696521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e49c475261825842bcf81ee073b6a28, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Reactions.ReactionReceiver
+  Library: {fileID: 11400000, guid: bdffff5766fcaa74fb62663cfeb8e6ec, type: 2}
+  _surfaceSink: {fileID: 0}
+  _vfxSink: {fileID: 0}
 --- !u!1 &723954498
 GameObject:
   m_ObjectHideFlags: 0
@@ -10622,6 +10640,7 @@ GameObject:
   - component: {fileID: 723954501}
   - component: {fileID: 723954500}
   - component: {fileID: 723954499}
+  - component: {fileID: 723954505}
   m_Layer: 6
   m_Name: C
   m_TagString: Untagged
@@ -10642,6 +10661,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Features.MagicTest::Game.Features.MagicTest.MagicTrainingDummy
   LogDamage: 1
+  Wet: {fileID: 11400000, guid: 00bba45de1e68ac49b1aa4931b511a30, type: 2}
+  Blind: {fileID: 11400000, guid: 447bcd5b2b1f1cd4ebbb77688c83e101, type: 2}
 --- !u!114 &723954500
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10741,6 +10762,21 @@ Transform:
   - {fileID: 591677089}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &723954505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 723954498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e49c475261825842bcf81ee073b6a28, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Reactions.ReactionReceiver
+  Library: {fileID: 11400000, guid: bdffff5766fcaa74fb62663cfeb8e6ec, type: 2}
+  _surfaceSink: {fileID: 0}
+  _vfxSink: {fileID: 0}
 --- !u!1 &726602158
 GameObject:
   m_ObjectHideFlags: 0
@@ -11205,6 +11241,7 @@ GameObject:
   - component: {fileID: 749271167}
   - component: {fileID: 749271166}
   - component: {fileID: 749271165}
+  - component: {fileID: 749271171}
   m_Layer: 6
   m_Name: B
   m_TagString: Untagged
@@ -11225,6 +11262,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Features.MagicTest::Game.Features.MagicTest.MagicTrainingDummy
   LogDamage: 1
+  Wet: {fileID: 11400000, guid: 00bba45de1e68ac49b1aa4931b511a30, type: 2}
+  Blind: {fileID: 11400000, guid: 447bcd5b2b1f1cd4ebbb77688c83e101, type: 2}
 --- !u!114 &749271166
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11324,6 +11363,21 @@ Transform:
   - {fileID: 1679173901}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &749271171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 749271164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e49c475261825842bcf81ee073b6a28, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Reactions.ReactionReceiver
+  Library: {fileID: 11400000, guid: bdffff5766fcaa74fb62663cfeb8e6ec, type: 2}
+  _surfaceSink: {fileID: 0}
+  _vfxSink: {fileID: 0}
 --- !u!1 &753326928
 GameObject:
   m_ObjectHideFlags: 0

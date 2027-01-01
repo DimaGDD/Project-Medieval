@@ -1,5 +1,6 @@
 using Game.Features.Core.Combat;
 using Game.Features.MagicSystem.Graph;
+using Game.Features.MagicSystem.Reactions;
 using Game.Features.MagicSystem.Statuses;
 using Unity.Profiling;
 using UnityEngine;
@@ -18,8 +19,10 @@ namespace Game.Features.MagicSystem.Execution
             if (!target) return;
 
             var node = graph.Damages[0];
+            using var filter = graph.Statuses.Count > 0 ? HitStatusFilter.Rent() : null;
             var result = ((IDamageable)target).TakeDamage(new DamageContext
             {
+                StatusFilter = filter,
                 BaseAmount = node.Amount,
                 Type = node.Type,
                 Source = cast.Caster,
@@ -37,6 +40,7 @@ namespace Game.Features.MagicSystem.Execution
             for (int i = 0; i < graph.Statuses.Count && controller; i++)
             {
                 var status = graph.Statuses[i];
+                if (!status.Status || filter.Contains(status.Status.Id)) continue;
                 controller.ApplyStatus(status.Status, cast.StatusSource, status.Stacks);
             }
         }
