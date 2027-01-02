@@ -51,6 +51,7 @@ namespace Game.Features.MagicSystem.Surfaces
         private void OnTriggerEnter(Collider other) => _world.Dirty = true;
         private void OnTriggerExit(Collider other) => _world.Dirty = true;
 
+        internal SurfaceHandle Handle => _zone.Handle;
         internal bool Accepts(MagicTag tags) => _zone.Active && _world.Select(_zone, tags);
         internal void Hit(MagicTag tags, float damage, Vector3 point, IDamageSource source) =>
             _world.Strike(_zone.Handle, tags, damage, point, source);

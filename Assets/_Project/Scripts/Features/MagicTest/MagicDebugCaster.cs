@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Game.Features.MagicTest
 {
-    public sealed class MagicDebugCaster : MonoBehaviour, IDamageSource, IStatusSource
+    public sealed partial class MagicDebugCaster : MonoBehaviour, IDamageSource, IStatusSource
     {
         public SpellPreset Preset;
         public Camera Sight;
@@ -70,6 +70,7 @@ namespace Game.Features.MagicTest
                 _fire = new EffectGraph(_bolt.Delivery, new[] { new DamageNode(DamageType.Fire, 20) },
                     null, null, MagicTag.Fire | MagicTag.Projectile);
             }
+            PrepareForms();
             Ready = true;
         }
 
@@ -97,7 +98,8 @@ namespace Game.Features.MagicTest
 
         public void Cast()
         {
-            if (!Ready) return;
+            if (!Ready || IsDead) return;
+            if (SelectedForm != DeliveryType.Projectile) { CastForm(); return; }
             var ray = Sight.ViewportPointToRay(new Vector3(0.5f, 0.5f));
             var point = Physics.Raycast(ray, out var hit, 30f, ~0, QueryTriggerInteraction.Ignore)
                 ? hit.point : ray.GetPoint(20f);
@@ -108,6 +110,7 @@ namespace Game.Features.MagicTest
 
         public void ResetRange()
         {
+            ResetForms();
             Executor.Pool.CancelAll();
             if (World) World.ResetWorld();
             SteamCount = 0;
@@ -121,6 +124,7 @@ namespace Game.Features.MagicTest
         private void Update()
         {
             if (!Ready) return;
+            DrawForms();
             if (Time.time >= _hideAt)
             {
                 Targets[0].gameObject.SetActive(false);

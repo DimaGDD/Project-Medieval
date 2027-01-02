@@ -18,7 +18,14 @@ namespace Game.Features.MagicSystem.Graph
         public float Duration { get; }
         public int ProjectileCount { get; }
 
+        public float ImpulseForce { get; }
+        public float Absorb { get; }
+
         public DeliveryNode(DeliveryType type, float speed, float range, float radius, float duration, int projectileCount)
+            : this(type, speed, range, radius, duration, projectileCount, 0, 0) { }
+
+        public DeliveryNode(DeliveryType type, float speed, float range, float radius, float duration, int projectileCount,
+            float impulseForce, float absorb)
         {
             Type = type;
             Speed = speed;
@@ -26,6 +33,8 @@ namespace Game.Features.MagicSystem.Graph
             Radius = radius;
             Duration = duration;
             ProjectileCount = projectileCount;
+            ImpulseForce = impulseForce;
+            Absorb = absorb;
         }
     }
 

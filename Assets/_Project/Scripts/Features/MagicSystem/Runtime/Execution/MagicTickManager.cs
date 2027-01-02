@@ -14,12 +14,15 @@ namespace Game.Features.MagicSystem.Execution
         private StatusTickSystem _statuses;
         private SurfaceManager _surfaces;
 
+        public DeliveryRegistry Deliveries { get; } = new();
+        private void OnDisable() => Deliveries.CancelAll();
+
         private void Awake() => _statuses = GetComponent<StatusTickSystem>();
         public void Bind(SurfaceManager world) => _surfaces = world;
 
         private void Update()
         {
-            if (_statuses && StatusTickSystem.Instance == _statuses) Advance(Time.deltaTime);
+            if ((_statuses && StatusTickSystem.Instance == _statuses) || (!_statuses && Deliveries.ActiveCount > 0)) Advance(Time.deltaTime);
         }
 
         public int Advance(float dt)
@@ -34,6 +37,7 @@ namespace Game.Features.MagicSystem.Execution
                 steps++;
                 if (_statuses && _statuses.isActiveAndEnabled) _statuses.Tick(Interval);
                 if (_surfaces && _surfaces.isActiveAndEnabled) _surfaces.Tick();
+                Deliveries.Tick(Interval);
             }
             return steps;
         }

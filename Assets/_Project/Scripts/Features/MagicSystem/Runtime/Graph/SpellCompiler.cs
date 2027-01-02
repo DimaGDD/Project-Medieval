@@ -59,30 +59,10 @@ namespace Game.Features.MagicSystem.Graph
             }
             else
             {
-                if (form.DeliveryType != DeliveryType.Projectile)
-                {
+                if ((uint)form.DeliveryType > (uint)DeliveryType.Shield)
                     errors.Add(SpellCompilationErrorCode.UnsupportedForm);
-                }
-                if (form.BaseProjectileCount < 1)
-                {
+                else if (!DeliveryValidator.Valid(BuildDelivery(form, form.BaseProjectileCount)))
                     errors.Add(SpellCompilationErrorCode.InvalidForm);
-                }
-                if (!IsFinite(form.BaseSpeed) || form.BaseSpeed <= 0f)
-                {
-                    errors.Add(SpellCompilationErrorCode.InvalidForm);
-                }
-                if (!IsFinite(form.BaseRange) || form.BaseRange <= 0f)
-                {
-                    errors.Add(SpellCompilationErrorCode.InvalidForm);
-                }
-                if (!IsFinite(form.BaseRadius) || form.BaseRadius < 0f)
-                {
-                    errors.Add(SpellCompilationErrorCode.InvalidForm);
-                }
-                if (!IsFinite(form.BaseDuration) || form.BaseDuration < 0f)
-                {
-                    errors.Add(SpellCompilationErrorCode.InvalidForm);
-                }
             }
 
             // Element validity.
@@ -106,7 +86,8 @@ namespace Game.Features.MagicSystem.Graph
             for (int i = 0; i < modifiers.Count; i++)
             {
                 var mod = modifiers[i];
-                if (mod.ModifierType != ModifierType.Split && mod.ModifierType != ModifierType.Homing)
+                if (form == null || form.DeliveryType != DeliveryType.Projectile ||
+                    mod.ModifierType != ModifierType.Split && mod.ModifierType != ModifierType.Homing)
                 {
                     errors.Add(SpellCompilationErrorCode.UnsupportedModifier);
                     continue;
@@ -136,7 +117,7 @@ namespace Game.Features.MagicSystem.Graph
             for (int i = 0; i < amplifiers.Count; i++)
             {
                 var amp = amplifiers[i];
-                if (amp.AmplifierType != AmplifierType.Damage)
+                if (form?.DeliveryType == DeliveryType.Shield || amp.AmplifierType != AmplifierType.Damage)
                 {
                     errors.Add(SpellCompilationErrorCode.UnsupportedAmplifier);
                     continue;
@@ -198,13 +179,7 @@ namespace Game.Features.MagicSystem.Graph
                 }
             }
 
-            var delivery = new DeliveryNode(
-                DeliveryType.Projectile,
-                form.BaseSpeed,
-                form.BaseRange,
-                form.BaseRadius,
-                form.BaseDuration,
-                projectileCount);
+            var delivery = BuildDelivery(form, projectileCount);
 
             var damages = new List<DamageNode>
             {
@@ -212,7 +187,7 @@ namespace Game.Features.MagicSystem.Graph
             };
 
             var statuses = new List<StatusNode>();
-            if (element.OnHitStatus != null)
+            if (form.DeliveryType != DeliveryType.Shield && element.OnHitStatus != null)
             {
                 statuses.Add(new StatusNode(element.OnHitStatus, element.StatusStacks));
             }
@@ -223,11 +198,12 @@ namespace Game.Features.MagicSystem.Graph
             {
                 aggregate |= runes[i].Tags;
             }
-            if (element.OnHitStatus != null)
+            if (form.DeliveryType != DeliveryType.Shield && element.OnHitStatus != null)
             {
                 aggregate |= element.OnHitStatus.Tags;
             }
 
+            if (form.DeliveryType == DeliveryType.Shield) damages.Clear();
             var graph = new EffectGraph(delivery, damages, statuses, modifierNodes, aggregate);
             return SpellCompilationResult.Success(graph);
         }
@@ -236,5 +212,8 @@ namespace Game.Features.MagicSystem.Graph
         {
             return !float.IsNaN(value) && !float.IsInfinity(value);
         }
+        private static DeliveryNode BuildDelivery(FormRune form, int count) =>
+            new DeliveryNode(form.DeliveryType, form.BaseSpeed, form.BaseRange, form.BaseRadius,
+                form.BaseDuration, count, form.BaseImpulseForce, form.BaseAbsorb);
     }
 }

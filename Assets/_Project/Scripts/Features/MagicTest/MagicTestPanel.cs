@@ -1,3 +1,4 @@
+using Game.Features.MagicSystem.Data.Runes;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -30,6 +31,7 @@ namespace Game.Features.MagicTest
         {
             var keys = Keyboard.current;
             if (!_caster.Ready || keys == null) return;
+            if (keys.xKey.wasPressedThisFrame) _caster.StopChannel();
             if (keys.spaceKey.wasPressedThisFrame) _caster.Cast();
             if (keys.wKey.wasPressedThisFrame) _caster.Targets[0].Soak(_caster);
             if (keys.qKey.wasPressedThisFrame) Cycle();
@@ -78,6 +80,11 @@ namespace Game.Features.MagicTest
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
 
+        private static readonly string[] Forms = { "Огненные искры", "Луч", "Аура", "Зона", "Импульс", "Щит" };
+        private static readonly string[] Info = { "3 × 24    /    Горение до 3 стаков    /    20 м",
+            "20 урона/с    /    A и D для наведения", "20 урона/с    /    Радиус 9 м",
+            "20 урона/с    /    Радиус 3 м    /    5 с", "20 урона    /    Радиус 9 м", "50 защиты    /    10 с" };
+
         private void OnGUI()
         {
             if (!_caster || !_caster.Ready) return;
@@ -88,8 +95,21 @@ namespace Game.Features.MagicTest
             float w = Screen.width / scale, h = Screen.height / scale, x = w / 2, y = h / 2;
             Box(new Rect(x - 218, 18, 436, 84), Ink);
             Box(new Rect(x - 218, 18, 436, 2), Gold);
-            Label(new Rect(x - 216, 26, 432, 40), "Огненные искры", 28, Gold, true);
-            Label(new Rect(x - 215, 66, 430, 24), "3 × 24    /    Горение до 3 стаков    /    20 м", 16, Mist);
+            Label(new Rect(x - 216, 26, 432, 40), Forms[(int)_caster.SelectedForm], 28, Gold, true);
+            Label(new Rect(x - 215, 66, 430, 24), Info[(int)_caster.SelectedForm], 16, Mist);
+            Box(new Rect(18, 236, 242, 310), Ink);
+            for (int i = 0; i < Forms.Length; i++)
+            {
+                var type = (DeliveryType)i;
+                int count = i == 0 ? _caster.Executor.Pool.ActiveCount : _caster.Registry.Count(type);
+                if (Button(new Rect(26, 244 + i * 32, 226, 28), $"{Forms[i]}    ·    {count}",
+                    type == _caster.SelectedForm)) _caster.SelectedForm = type;
+            }
+            if (Button(new Rect(26, 436, 226, 28), "X    Остановить канал")) _caster.StopChannel();
+            if (Button(new Rect(26, 468, 110, 28), "Удар 30")) _caster.Strike(30);
+            if (Button(new Rect(142, 468, 110, 28), "Смерть")) _caster.Strike(10000);
+            Label(new Rect(20, 498, 238, 22), $"HP {_caster.Health:0}   Щит {_caster.Absorb:0}   {_caster.ShieldTime:0.0} с", 14, Gold);
+            Label(new Rect(20, 520, 238, 22), $"Последняя зона   {_caster.ZoneTime:0.0} с", 14, Mist);
 
             foreach (var target in _caster.Targets)
             {

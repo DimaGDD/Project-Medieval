@@ -14,33 +14,56 @@ namespace Game.Features.MagicSystem.Execution
 
         public ProjectilePool Pool { get => _pool; set => _pool = value; }
 
-        public void Execute(EffectGraph graph, CastContext context)
+        public MagicTickManager World;
+        public LayerMask Targets = ~0, Obstacles = 1, Ground = 1;
+        public void Execute(EffectGraph graph, CastContext context) => StartCast(graph, context);
+
+        private void OnDisable()
+        {
+            if (World) World.Deliveries.CancelAll(this);
+        }
+
+        public DeliveryHandle StartCast(EffectGraph graph, CastContext context)
         {
             using var scope = LaunchMarker.Auto();
-            if (!_pool || !_pool.isActiveAndEnabled)
-                throw new InvalidOperationException("SpellExecutor needs an active projectile pool.");
             var d = graph?.Delivery ?? throw new ArgumentException("Missing delivery.", nameof(graph));
-            if (d.Type != DeliveryType.Projectile || graph.Damages.Count != 1)
-                throw new NotSupportedException("Expected projectile delivery and one damage node.");
-            ProjectileModifierPipeline.Validate(graph);
+            if (!DeliveryValidator.Valid(d)) throw new ArgumentException("Invalid delivery.", nameof(graph));
+            if (d.Type == DeliveryType.Projectile)
+            {
+                if (!_pool || !_pool.isActiveAndEnabled)
+                    throw new InvalidOperationException("SpellExecutor needs an active projectile pool.");
+                ProjectileModifierPipeline.Validate(graph);
+            }
+            else if (graph.Modifiers.Count != 0) throw new NotSupportedException("Unsupported delivery modifier.");
 
-            var damage = graph.Damages[0];
-            if (!Positive(d.Speed) || !Positive(d.Range) || !float.IsFinite(d.Radius) || d.Radius < 0 ||
-                damage == null || !float.IsFinite(damage.Amount) || damage.Amount < 0)
-                throw new ArgumentException("Invalid projectile parameters.", nameof(graph));
+            if (d.Type != DeliveryType.Shield && (graph.Damages.Count != 1 || graph.Damages[0] == null ||
+                !float.IsFinite(graph.Damages[0].Amount) || graph.Damages[0].Amount < 0))
+                throw new ArgumentException("Expected one valid damage node.", nameof(graph));
 
             if (context.Caster == null || context.Caster is UnityEngine.Object obj && !obj ||
                 !context.Caster.SourceObject || !float.IsFinite(context.Origin.sqrMagnitude) ||
-                !float.IsFinite(context.Direction.sqrMagnitude) || context.Direction.sqrMagnitude <= 1e-10f)
+                !float.IsFinite(context.Direction.sqrMagnitude) || ((d.Type == DeliveryType.Projectile || d.Type == DeliveryType.Beam ||
+                d.Type == DeliveryType.Zone) && context.Direction.sqrMagnitude <= 1e-10f))
                 throw new ArgumentException("Invalid caster, origin or direction.", nameof(context));
 
             if (graph.Statuses.Count > 0 && (context.StatusSource == null ||
                 context.StatusSource.SourceObject != context.Caster.SourceObject))
                 throw new ArgumentException("Supply a persistent status source for this caster.", nameof(context));
 
-            _pool.Launch(graph, in context);
-        }
+            if (d.Type == DeliveryType.Projectile)
+            {
+                _pool.Launch(graph, in context);
+                return default;
+            }
 
-        private static bool Positive(float value) => float.IsFinite(value) && value > 0;
+            if (!World && Statuses.StatusTickSystem.Instance)
+                World = Statuses.StatusTickSystem.Instance.GetComponent<MagicTickManager>();
+            if (!World || !World.isActiveAndEnabled || !isActiveAndEnabled)
+                throw new InvalidOperationException("A running magic world is required.");
+            var owner = context.Caster.SourceObject;
+            if (!owner.activeInHierarchy || (owner.TryGetComponent<Game.Features.Core.Combat.ICombatTarget>(out var target) && target.IsDead))
+                return default;
+            return World.Deliveries.Start(this, graph, in context);
+        }
     }
 }

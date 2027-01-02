@@ -55,7 +55,10 @@ namespace Game.Features.MagicTest
         public DamageResult TakeDamage(DamageContext context)
         {
             if (Health <= 0) return default;
-            float amount = Mathf.Clamp(context.BaseAmount, 0, Health);
+            float amount = Mathf.Max(context.BaseAmount, 0);
+            if (amount > 0 && TryGetComponent<IDamageAbsorber>(out var barrier))
+                amount = barrier.Absorb(amount);
+            amount = Mathf.Min(amount, Health);
             Health -= amount;
             var result = new DamageResult { FinalDamage = amount, Killed = Health <= 0 };
             if (result.Killed) _target.Alive = _body.enabled = false;

@@ -12,6 +12,9 @@ namespace Game.Features.MagicSystem.Data.Runes
         [SerializeField] private float _baseDuration;
         [SerializeField] private int _baseProjectileCount = 1;
 
+        [field: SerializeField] public float BaseImpulseForce { get; set; }
+        [field: SerializeField] public float BaseAbsorb { get; set; }
+
         public DeliveryType DeliveryType { get => _deliveryType; set => _deliveryType = value; }
         public float BaseSpeed { get => _baseSpeed; set => _baseSpeed = value; }
         public float BaseRange { get => _baseRange; set => _baseRange = value; }

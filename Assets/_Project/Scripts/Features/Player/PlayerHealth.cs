@@ -96,6 +96,8 @@ namespace Game.Features.Player
             if (wasDodged) finalDamage = 0f;
             if (wasBlocked) finalDamage *= (1f - 0.5f); // TODO Step 4: move BlockReduction to CharacterStats
 
+            if (finalDamage > 0 && TryGetComponent<IDamageAbsorber>(out var barrier))
+                finalDamage = barrier.Absorb(finalDamage);
             CurrentHealth -= finalDamage;
             CurrentHealth = Mathf.Clamp(CurrentHealth, 0f, MaxHealth);
 

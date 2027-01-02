@@ -138,7 +138,7 @@ namespace Game.Features.MagicSystem.Tests
         public void SpellCompiler_UnsupportedForm_ReturnsError()
         {
             var form = MakeForm("form");
-            form.DeliveryType = DeliveryType.Beam;
+            form.DeliveryType = (DeliveryType)999;
             var element = MakeElement("element");
             var result = SpellCompiler.Compile(MakeAssembly(form, element));
             Assert.IsFalse(result.IsSuccess);

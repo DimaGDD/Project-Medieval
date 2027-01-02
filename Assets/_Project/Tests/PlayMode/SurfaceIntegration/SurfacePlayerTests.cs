@@ -6,6 +6,9 @@ using Game.Features.Core.Tags;
 using Game.Features.LevelingSystem;
 using Game.Features.LevelingSystem.Combat;
 using Game.Features.MagicSystem.Reactions;
+using Game.Features.MagicSystem.Execution;
+using Game.Features.MagicSystem.Graph;
+using Game.Features.MagicSystem.Data.Runes;
 using Game.Features.MagicSystem.Surfaces;
 using Game.Features.Player;
 using NUnit.Framework;
@@ -86,6 +89,33 @@ namespace Game.SurfaceIntegration.Tests
             var owner = new Owner { SourceObject = _root, Faction = team };
             Assert.True(_world.TryCreate(new SurfaceRequest(id, _ground, _root, owner), out var handle));
             return handle;
+        }
+
+        [Test]
+        public void ShieldAbsorbsAfterBlockBeforeHealth()
+        {
+            var executor = _player.AddComponent<SpellExecutor>();
+            executor.World = _world.GetComponent<MagicTickManager>();
+            var shield = new EffectGraph(new DeliveryNode(DeliveryType.Shield, 0, 0, 0, 10, 1, 0, 50),
+                null, null, null, MagicTag.Shield);
+            var handle = executor.StartCast(shield, new CastContext(new Owner { SourceObject = _player },
+                _player.transform.position, Vector3.zero));
+            var hit = new DamageContext { BaseAmount = 100, Type = DamageType.Fire, Target = _player,
+                IsDodged = true, IsBlocked = true };
+            float hp = _health.CurrentHealth;
+            Assert.Zero(_health.TakeDamage(hit).FinalDamage);
+            var receiver = _player.GetComponent<ShieldReceiver>();
+            Assert.AreEqual(50, receiver.RemainingAbsorb);
+            hit.IsDodged = false;
+            Assert.Zero(_health.TakeDamage(hit).FinalDamage);
+            Assert.AreEqual(hp, _health.CurrentHealth);
+            float left = receiver.RemainingAbsorb;
+            Assert.That(left, Is.InRange(.01f, 49.99f));
+            hit.IsBlocked = false;
+            float expected = (50 - left) * 2 - left;
+            Assert.AreEqual(expected, _health.TakeDamage(hit).FinalDamage, .001f);
+            Assert.AreEqual(hp - expected, _health.CurrentHealth, .001f);
+            Assert.False(handle.Active);
         }
 
         [Test]

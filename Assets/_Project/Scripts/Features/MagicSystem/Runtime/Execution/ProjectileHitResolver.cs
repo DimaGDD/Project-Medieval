@@ -9,15 +9,22 @@ namespace Game.Features.MagicSystem.Execution
 {
     internal static class ProjectileHitResolver
     {
-        private static readonly ProfilerMarker HitMarker = new ProfilerMarker("Magic.Hit");
+        internal static readonly ProfilerMarker HitMarker = new ProfilerMarker("Magic.Hit");
 
         internal static void Resolve(Collider collider, Vector3 point, Vector3 normal, Vector3 direction,
             EffectGraph graph, in CastContext cast)
+            => SpellHitResolver.Resolve(collider, point, normal, direction, graph, in cast, graph.Damages[0].Amount);
+    }
+
+    internal static class SpellHitResolver
+    {
+        internal static void Resolve(Collider collider, Vector3 point, Vector3 normal, Vector3 direction,
+            EffectGraph graph, in CastContext cast, float amount)
         {
-            using var scope = HitMarker.Auto();
+            using var scope = ProjectileHitResolver.HitMarker.Auto();
             if (collider.TryGetComponent<Surfaces.SurfaceTrigger>(out var zone))
             {
-                zone.Hit(graph.AggregateTags, graph.Damages[0].Amount, point, cast.Caster);
+                zone.Hit(graph.AggregateTags, amount, point, cast.Caster);
                 return;
             }
             var target = collider.GetComponentInParent<IDamageable>() as Component;
@@ -28,7 +35,7 @@ namespace Game.Features.MagicSystem.Execution
             var result = ((IDamageable)target).TakeDamage(new DamageContext
             {
                 StatusFilter = filter,
-                BaseAmount = node.Amount,
+                BaseAmount = amount,
                 Type = node.Type,
                 Source = cast.Caster,
                 Target = target.gameObject,

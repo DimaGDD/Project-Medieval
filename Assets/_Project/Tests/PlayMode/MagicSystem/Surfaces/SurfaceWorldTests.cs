@@ -47,6 +47,30 @@ namespace Game.Features.MagicSystem.PlayMode.Tests
         }
 
         [Test]
+        public void FireZoneReactsWithWaterWithoutTakingASurfaceSlot()
+        {
+            Dummy.transform.position += Vector3.right * 20;
+            Physics.SyncTransforms();
+            for (int i = 0; i < 9; i++) Add("Ice", 12);
+            var water = Add("Water");
+            Physics.SyncTransforms();
+            Executor.World = _clock;
+            Dummy.gameObject.layer = 6;
+            var graph = new EffectGraph(new DeliveryNode(DeliveryType.Zone, 0, 20, 2, 1, 1),
+                new[] { new DamageNode(DamageType.Fire, 20) }, null, null, MagicTag.Zone | MagicTag.Fire);
+            var zone = Executor.StartCast(graph, new CastContext(Caster, _center + Vector3.up * 3, Vector3.down));
+            Assert.AreEqual(10, _world.Count);
+            Assert.NotNull(_world.Get(water));
+            _clock.Advance(.1f);
+            Assert.AreEqual(3, _world.Get(water).Radius, .001f);
+            Assert.AreEqual(SurfaceKind.Steam, _world.At(0).Definition.Kind);
+            Assert.True(zone.Active);
+            Assert.AreEqual(10, _world.Count);
+            _clock.Advance(.9f);
+            Assert.False(zone.Active);
+        }
+
+        [Test]
         public void CapacityAndGenerationRejectStaleHandles()
         {
             var handles = new SurfaceHandle[12];

@@ -15,6 +15,8 @@ namespace Game.Features.MagicSystem.Execution
         public MagicTag SourceTags => _caster.Tags;
     }
 
+    public interface IAimSource { bool TryGetRay(out Ray ray); }
+
     public readonly struct CastContext
     {
         public readonly IDamageSource Caster;
@@ -22,17 +24,19 @@ namespace Game.Features.MagicSystem.Execution
         public readonly Vector3 Origin;
         public readonly Vector3 Direction;
         public readonly int? TargetId;
+        public readonly IAimSource Aim;
         // Step 13 will consume the snapshot. DamageNode already includes rune bonuses.
         public readonly CastStats Stats;
 
         public CastContext(IDamageSource caster, Vector3 origin, Vector3 direction,
-            IStatusSource statusSource = null, int? targetId = null, CastStats? stats = null)
+            IStatusSource statusSource = null, int? targetId = null, CastStats? stats = null, IAimSource aim = null)
         {
             Caster = caster;
             StatusSource = statusSource ?? caster as IStatusSource;
             Origin = origin;
             Direction = direction;
             TargetId = targetId;
+            Aim = aim;
             Stats = stats ?? new CastStats(1f, 1f, 1f, 0);
         }
     }
