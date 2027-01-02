@@ -48,28 +48,22 @@ namespace Game.Features.MagicSystem.Statuses
             Instance = null;
         }
 
-        private float _accumulator;
+        private readonly List<StatusController> _snapshot = new();
 
         private void Awake()
         {
             Instance = this;
+            if (!TryGetComponent<Execution.MagicTickManager>(out _))
+                gameObject.AddComponent<Execution.MagicTickManager>();
         }
 
-        private void Update()
+        internal void Tick(float elapsed)
         {
-            _accumulator += Time.deltaTime;
-            if (_accumulator >= 0.1f)
-            {
-                float elapsed = _accumulator;
-                _accumulator = 0f;
-                for (int i = 0; i < _controllers.Count; i++)
-                {
-                    if (_controllers[i] != null)
-                    {
-                        _controllers[i].Tick(elapsed);
-                    }
-                }
-            }
+            _snapshot.Clear();
+            _snapshot.AddRange(_controllers);
+            foreach (var controller in _snapshot)
+                if (controller && controller.isActiveAndEnabled) controller.Tick(elapsed);
+            _snapshot.Clear();
         }
 
         private void OnDestroy()

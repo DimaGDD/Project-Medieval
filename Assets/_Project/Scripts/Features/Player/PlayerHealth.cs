@@ -7,8 +7,13 @@ using Game.Features.LevelingSystem.Combat;
 
 namespace Game.Features.Player
 {
-    public class PlayerHealth : MonoBehaviour, IDamageable
+    public class PlayerHealth : MonoBehaviour, IDamageable, ICombatTarget, IHealable, IResistancePenalty
     {
+        [SerializeField] private Faction _faction = Faction.Player;
+        [SerializeField] private ulong _traits;
+        public Faction Faction => _faction;
+        public MagicTag Traits => (MagicTag)_traits;
+        public float ResistancePenalty { get; set; }
         private float _currentHealth;
         private bool _healthInitialized;
         private CharacterStats _stats;
@@ -72,7 +77,7 @@ namespace Game.Features.Player
 
             StatType reductionStat = context.Type.ToReductionStat();
             float reduction = _stats != null ? _stats.GetDamageReduction(reductionStat) : 0f;
-            float effectiveReduction = reduction - context.ArmorPenetration;
+            float effectiveReduction = reduction - ResistancePenalty - context.ArmorPenetration;
             effectiveReduction = Mathf.Clamp(effectiveReduction, 0f, 0.9f);
 
             float multiplier = 1f;

@@ -10,14 +10,21 @@ using UnityEngine;
 namespace Game.Features.MagicTest
 {
     [RequireComponent(typeof(StatusController), typeof(MagicTarget), typeof(BurnView))]
-    public sealed class MagicTrainingDummy : MonoBehaviour, IDamageable, ISurfaceRequestSink
+    public sealed class MagicTrainingDummy : MonoBehaviour, IDamageable, ICombatTarget, IHealable, IResistancePenalty
     {
         public const int MaxHealth = 200;
         public float Health { get; private set; } = MaxHealth;
         public event Action<DamageContext, DamageResult> OnHit;
         public bool LogDamage = true;
         public StatusDefinition Wet, Blind;
-        public int SteamRequests { get; private set; }
+        public Faction Team = Faction.Enemy;
+        public bool Undead;
+        public Faction Faction => Team;
+        public MagicTag Traits => Undead ? MagicTag.Undead : MagicTag.None;
+        public bool IsDead => Health <= 0;
+        public float ResistancePenalty { get; set; }
+        public StatusDefinition Poison;
+        public int PoisonStacks => _statuses ? _statuses.GetStacks(Poison) : 0;
         public bool IsWet => _statuses && _statuses.HasStatus(Wet);
         public bool IsBlind => _statuses && _statuses.HasStatus(Blind);
 
@@ -26,10 +33,9 @@ namespace Game.Features.MagicTest
             if (isActiveAndEnabled && Health > 0) _statuses.ApplyStatus(Wet, source);
         }
 
-        public void Request(in SurfaceRequest request)
+        public void Heal(float amount)
         {
-            if (request.Id == "Steam") SteamRequests++;
-            if (LogDamage) Debug.Log($"[{name}] Surface request {request.Id} at {request.Position}", this);
+            if (!IsDead && amount > 0) Health = Mathf.Min(MaxHealth, Health + amount);
         }
         public BurnView View { get; private set; }
         private Vector3 _home;
@@ -63,8 +69,7 @@ namespace Game.Features.MagicTest
         private void Report(DamageContext hit, DamageResult result)
         {
             if (!LogDamage) return;
-            bool tick = (hit.Tags & MagicTag.Projectile) == 0;
-            Debug.Log($"[{name}] {hit.Source?.SourceObject?.name} / {(tick ? "Burn" : "Fire")} " +
+            Debug.Log($"[{name}] {hit.Source?.SourceObject?.name} / {hit.Type} " +
                 $"DamageResult FinalDamage={result.FinalDamage} Killed={result.Killed} HP={Health}", this);
         }
 
@@ -79,7 +84,10 @@ namespace Game.Features.MagicTest
         {
             gameObject.SetActive(true);
             if (TryGetComponent<ReactionReceiver>(out var reactions)) reactions.ResetState();
-            SteamRequests = 0;
+            Team = Faction.Enemy;
+            Undead = false;
+            ResistancePenalty = 0;
+            _statuses.RemoveStatus(Poison);
             _statuses.RemoveStatus(Wet);
             _statuses.RemoveStatus(Blind);
             _statuses.RemoveStatus(View.Burn);

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e773468b345400ea1c1e2b9fbdc00fd, type: 3}
+  m_Name: SurfaceLibrary
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Surfaces.SurfaceLibrary
+  Definitions:
+  - {fileID: 11400000, guid: c815db4afdff4cd0b10a0006d131d4dc, type: 2}
+  - {fileID: 11400000, guid: ceea07a7f041480cab5a7298822a81bb, type: 2}
+  - {fileID: 11400000, guid: 510e5745ac714d07a56f8c062ccd7265, type: 2}
+  - {fileID: 11400000, guid: 65f3185d28ed426bb6ea8aa262b536dd, type: 2}
+  - {fileID: 11400000, guid: 5449d0a317724fdea77cdac7bb5992f7, type: 2}
+  - {fileID: 11400000, guid: f311aaa6c8e941cd9c45c50e496257d8, type: 2}
+  - {fileID: 11400000, guid: 04c2febc2883439da1f7b4880ae19110, type: 2}
+  - {fileID: 11400000, guid: 5e383b715edd48dca270956f10765b4c, type: 2}
+  Contacts: {fileID: 11400000, guid: 123ddb1186204cf8bd3fb4bec6a80ce1, type: 2}
+  Material: {fileID: 2100000, guid: 7001075f3ec34bce9312f4a62b61546a, type: 2}
+  Actors: {fileID: 11400000, guid: bdffff5766fcaa74fb62663cfeb8e6ec, type: 2}

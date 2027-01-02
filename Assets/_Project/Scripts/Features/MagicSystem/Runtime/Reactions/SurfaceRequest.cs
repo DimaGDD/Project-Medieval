@@ -9,8 +9,10 @@ namespace Game.Features.MagicSystem.Reactions
         public readonly string Id;
         public readonly Vector3 Position;
         public readonly GameObject Source;
-        public SurfaceRequest(string id, Vector3 position, GameObject source)
+        public readonly IDamageSource Owner;
+        public SurfaceRequest(string id, Vector3 position, GameObject source, IDamageSource owner = null)
         {
+            Owner = owner;
             Id = id;
             Position = position;
             Source = source;

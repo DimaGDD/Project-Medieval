@@ -32,11 +32,25 @@ namespace Game.Features.MagicTest
             if (!_caster.Ready || keys == null) return;
             if (keys.spaceKey.wasPressedThisFrame) _caster.Cast();
             if (keys.wKey.wasPressedThisFrame) _caster.Targets[0].Soak(_caster);
+            if (keys.qKey.wasPressedThisFrame) Cycle();
+            if (keys.eKey.wasPressedThisFrame) _caster.Place();
+            if (keys.lKey.wasPressedThisFrame) _caster.Bolt();
+            if (keys.kKey.wasPressedThisFrame) _caster.Bolt(true);
+            if (keys.uKey.wasPressedThisFrame) _caster.Targets[0].Undead ^= true;
+            if (keys.fKey.wasPressedThisFrame) Team();
             if (keys.tabKey.wasPressedThisFrame) _caster.Focus = !_caster.Focus;
             if (keys.rKey.wasPressedThisFrame) ResetRange();
             int turn = (keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0);
             _yaw = Mathf.Clamp(_yaw + turn * Time.deltaTime * 34, -26, 26);
             _caster.Sight.transform.rotation = Quaternion.AngleAxis(_yaw, Vector3.up) * _home;
+        }
+
+        private void Cycle() => _caster.Selected = (Game.Features.MagicSystem.Surfaces.SurfaceKind)(((int)_caster.Selected + 1) % 8);
+
+        private void Team()
+        {
+            var target = _caster.Targets[0];
+            target.Team = (Game.Features.Core.Combat.Faction)((int)target.Team % 3 + 1);
         }
 
         private static void Box(Rect r, Color color)
@@ -88,14 +102,39 @@ namespace Game.Features.MagicTest
                 Box(new Rect(px - 72, py, 144 * target.Health / 200f, 5), new Color(0.35f, 0.87f, 0.76f));
                 if (target.View.Stacks > 0)
                     Label(new Rect(px - 75, py - 55, 150, 25), $"Горение  ×{target.View.Stacks}", 16, Gold, true);
-                if (target.IsWet || target.IsBlind)
-                    Label(new Rect(px - 85, py - 80, 170, 25), target.IsWet ? "Мокрая цель" : "Ослепление", 16, Mist, true);
+                if (target.IsWet || target.IsBlind || target.PoisonStacks > 0 || target.ResistancePenalty > 0)
+                    Label(new Rect(px - 120, py - 80, 240, 25),
+                        (target.IsWet ? "Вода  " : "") + (target.IsBlind ? "Пар  " : "") +
+                        (target.PoisonStacks > 0 ? $"Яд ×{target.PoisonStacks}  " : "") +
+                        (target.ResistancePenalty > 0 ? $"−{target.ResistancePenalty:P0} защиты" : ""), 15, Mist, true);
             }
 
             Box(new Rect(x - 9, y - 1, 18, 2), Color.white);
             Box(new Rect(x - 1, y - 9, 2, 18), Color.white);
             Label(new Rect(x - 350, h - 158, 700, 28),
-                $"A / D    Поворот прицела      W    Намочить A      Пар (A)    {_caster.Targets[0].SteamRequests}", 15, Mist);
+                $"A / D    Поворот прицела      W    Намочить A      Облаков пара создано    {_caster.SteamCount}", 15, Mist);
+            if (_caster.World)
+            {
+                var a = _caster.Targets[0];
+                Box(new Rect(18, 18, 242, 210), Ink);
+                if (Button(new Rect(26, 26, 226, 32), $"Q    {_caster.Selected}    ›")) Cycle();
+                if (Button(new Rect(26, 64, 226, 32), "E    Создать под прицелом")) _caster.Place();
+                if (Button(new Rect(26, 102, 110, 32), "L  Молния")) _caster.Bolt();
+                if (Button(new Rect(142, 102, 110, 32), "K  Огонь")) _caster.Bolt(true);
+                if (Button(new Rect(26, 140, 226, 32), $"F    Команда A    {a.Team}")) Team();
+                if (Button(new Rect(26, 178, 226, 32), "U    Нежить A", a.Undead)) a.Undead ^= true;
+                float left = w - 260;
+                Box(new Rect(left, 18, 242, 44 + 24 * _caster.World.Count), Ink);
+                Label(new Rect(left, 22, 242, 30), $"Поверхности    {_caster.World.Count} / 10", 16, Gold, true);
+                int row = 0;
+                for (int i = 0; i < 10; i++)
+                {
+                    var z = _caster.World.At(i);
+                    if (z == null || !z.Active) continue;
+                    Label(new Rect(left, 52 + 24 * row++, 242, 24),
+                        $"{z.Definition.Id}    R {z.Radius:0.0} м    {z.RemainingTime:0.0} с", 14, Mist);
+                }
+            }
             if (Button(new Rect(x - 392, h - 122, 318, 44),
                 _caster.Focus ? "Tab    Homing → Split   /   Фокус" : "Tab    Split → Homing   /   Веер"))
                 _caster.Focus = !_caster.Focus;

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d481436c1e634759a5e8e675944c705e, type: 3}
+  m_Name: Steam
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Surfaces.SurfaceDefinition
+  Id: Steam
+  Kind: 0
+  _tags: 0
+  Radius: 2.5
+  Height: 2.4
+  Lifetime: 4
+  TickInterval: 1
+  ChainRange: 3
+  WashInterval: 1
+  PoisonInterval: 2
+  ShrinkFraction: 0.25
+  Tint: {r: 0.85, g: 0.94, b: 1, a: 1}
+  Prefab: {fileID: 0}
+  ConductTo: 15
+  OnEnterEffects:
+  - Action: 0
+    Targets: 15
+    OnlyUndead: 0
+    ExcludeUndead: 0
+    Status: {fileID: 11400000, guid: 447bcd5b2b1f1cd4ebbb77688c83e101, type: 2}
+    Type: 0
+    Amount: 0
+    Grip: 1
+  OnTickEffects: []
+  OnExitEffects: []

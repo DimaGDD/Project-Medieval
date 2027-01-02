@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2853e83cdc9eecd48b905cf284c4ccc0, type: 3}
+  m_Name: SurfaceRules
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Reactions.ReactionRuleLibrary
+  Rules:
+  - {fileID: 11400000, guid: e29670e7a28641e38bc1ec5aa1e59da9, type: 2}
+  - {fileID: 11400000, guid: c2b23aced8a14c2c97d9eaa29c75b3f6, type: 2}
+  - {fileID: 11400000, guid: 6c5b18c3bc244632b2f22f17fceca629, type: 2}
+  - {fileID: 11400000, guid: 37a09268d99246a592c9d4b60a4c4577, type: 2}

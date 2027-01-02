@@ -10510,6 +10510,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Features.MagicTest::Game.Features.MagicTest.MagicTrainingDummy
   LogDamage: 1
+  Poison: {fileID: 11400000, guid: 03638849670e4573b4355c623cdbe349, type: 2}
+  Team: 2
   Wet: {fileID: 11400000, guid: 00bba45de1e68ac49b1aa4931b511a30, type: 2}
   Blind: {fileID: 11400000, guid: 447bcd5b2b1f1cd4ebbb77688c83e101, type: 2}
 --- !u!114 &721696523
@@ -10624,7 +10626,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Reactions.ReactionReceiver
   Library: {fileID: 11400000, guid: bdffff5766fcaa74fb62663cfeb8e6ec, type: 2}
-  _surfaceSink: {fileID: 0}
+  _surfaceSink: {fileID: 1983421941}
   _vfxSink: {fileID: 0}
 --- !u!1 &723954498
 GameObject:
@@ -10661,6 +10663,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Features.MagicTest::Game.Features.MagicTest.MagicTrainingDummy
   LogDamage: 1
+  Poison: {fileID: 11400000, guid: 03638849670e4573b4355c623cdbe349, type: 2}
+  Team: 2
   Wet: {fileID: 11400000, guid: 00bba45de1e68ac49b1aa4931b511a30, type: 2}
   Blind: {fileID: 11400000, guid: 447bcd5b2b1f1cd4ebbb77688c83e101, type: 2}
 --- !u!114 &723954500
@@ -10775,7 +10779,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Reactions.ReactionReceiver
   Library: {fileID: 11400000, guid: bdffff5766fcaa74fb62663cfeb8e6ec, type: 2}
-  _surfaceSink: {fileID: 0}
+  _surfaceSink: {fileID: 1983421941}
   _vfxSink: {fileID: 0}
 --- !u!1 &726602158
 GameObject:
@@ -11262,6 +11266,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Features.MagicTest::Game.Features.MagicTest.MagicTrainingDummy
   LogDamage: 1
+  Poison: {fileID: 11400000, guid: 03638849670e4573b4355c623cdbe349, type: 2}
+  Team: 2
   Wet: {fileID: 11400000, guid: 00bba45de1e68ac49b1aa4931b511a30, type: 2}
   Blind: {fileID: 11400000, guid: 447bcd5b2b1f1cd4ebbb77688c83e101, type: 2}
 --- !u!114 &749271166
@@ -11376,7 +11382,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Reactions.ReactionReceiver
   Library: {fileID: 11400000, guid: bdffff5766fcaa74fb62663cfeb8e6ec, type: 2}
-  _surfaceSink: {fileID: 0}
+  _surfaceSink: {fileID: 1983421941}
   _vfxSink: {fileID: 0}
 --- !u!1 &753326928
 GameObject:
@@ -29806,6 +29812,7 @@ GameObject:
   - component: {fileID: 1983421938}
   - component: {fileID: 1983421937}
   - component: {fileID: 1983421936}
+  - component: {fileID: 1983421941}
   m_Layer: 0
   m_Name: Fire Sparks
   m_TagString: Untagged
@@ -29852,6 +29859,8 @@ MonoBehaviour:
   Preset: {fileID: 11400000, guid: 3cf110ee0e4792b4d845b2976fe4886d, type: 2}
   Sight: {fileID: 1949891502}
   Executor: {fileID: 1983421939}
+  World: {fileID: 1983421941}
+  Selected: 1
   Targets:
   - {fileID: 721696522}
   - {fileID: 749271165}
@@ -29873,6 +29882,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Execution.SpellExecutor
   _pool: {fileID: 222129569}
+--- !u!114 &1983421941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983421935}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24c92e1971a44f71b13aa339e4187ca9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Game.Features.MagicSystem::Game.Features.MagicSystem.Surfaces.SurfaceManager
+  Library: {fileID: 11400000, guid: 70176f9423ae4a229cf234e99ac57da8, type: 2}
+  Ground:
+    serializedVersion: 2
+    m_Bits: 1
+  Actors:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!4 &1983421940
 Transform:
   m_ObjectHideFlags: 0

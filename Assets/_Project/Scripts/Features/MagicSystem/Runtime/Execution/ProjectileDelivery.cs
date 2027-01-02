@@ -123,6 +123,10 @@ namespace Game.Features.MagicSystem.Execution
         {
             if (!_flying || !other || (_owner.HitMask.value & (1 << other.gameObject.layer)) == 0)
                 return false;
+            // A scene can host the world and the caster on the same transform.
+            // Pooled ground sensors belong to the world, not to the caster's body.
+            if (other.TryGetComponent<Surfaces.SurfaceTrigger>(out var zone))
+                return zone.Accepts(_graph.AggregateTags);
             if (_caster && other.transform.IsChildOf(_caster)) return false;
             return !other.TryGetComponent<ProjectileDelivery>(out _);
         }

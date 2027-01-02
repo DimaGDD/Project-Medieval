@@ -5,8 +5,21 @@ using Game.Features.LevelingSystem;
 namespace Game.Features.Player
 {
     [RequireComponent(typeof(CharacterController))]
-    public class PlayerMovement : MonoBehaviour
+    public class PlayerMovement : MonoBehaviour, Game.Features.Core.Combat.ITerrainMovement
     {
+        public float TerrainSpeed { get; private set; } = 1;
+        public float Grip { get; private set; } = 1;
+        public void SetTerrain(float speedFactor, float grip)
+        {
+            TerrainSpeed = Mathf.Clamp01(speedFactor);
+            Grip = Mathf.Clamp(grip, .01f, 1);
+        }
+
+        public Vector3 TerrainVelocity(Vector3 current, Vector3 desired, float dt)
+        {
+            var target = desired * TerrainSpeed;
+            return Grip >= 1 ? target : Vector3.MoveTowards(current, target, 24f * Grip * dt);
+        }
         [Header("Ссылки")]
         [SerializeField] private Transform _cameraTransform;
         [SerializeField] private SO_MovementSettings _movementData;
@@ -81,11 +94,11 @@ namespace Game.Features.Player
 
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
 
-                _horizontalMovement = moveDirection.normalized * _moveSpeed;
+                _horizontalMovement = TerrainVelocity(_horizontalMovement, moveDirection.normalized * _moveSpeed, Time.deltaTime);
             }
             else
             {
-                _horizontalMovement = Vector3.zero;
+                _horizontalMovement = TerrainVelocity(_horizontalMovement, Vector3.zero, Time.deltaTime);
             }
         }
 

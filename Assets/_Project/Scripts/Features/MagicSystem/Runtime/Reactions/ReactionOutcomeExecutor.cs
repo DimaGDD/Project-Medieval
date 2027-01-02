@@ -30,12 +30,14 @@ namespace Game.Features.MagicSystem.Reactions
                         statuses.RemoveStatus(effect.Status);
                         break;
                     case ReactionAction.AddStatus:
+                        // Steam may have already applied Blind synchronously during CreateSurface.
+                        if (effect.Status.Stacking == StatusStacking.Refresh && statuses.IsHeld(effect.Status)) break;
                         if (source == null && context.Source != null) source = new CasterStatusSource(context.Source);
                         statuses.ApplyStatus(effect.Status, source, effect.Stacks, effect.Duration > 0 ? effect.Duration : -1);
                         break;
                     case ReactionAction.CreateSurface:
                         surfaces?.Request(new SurfaceRequest(effect.ResourceId, context.Position,
-                            context.Source?.SourceObject ?? source?.SourceObject));
+                            context.Source?.SourceObject ?? source?.SourceObject, context.Source));
                         break;
                     case ReactionAction.DealDamage:
                         target?.TakeDamage(new DamageContext

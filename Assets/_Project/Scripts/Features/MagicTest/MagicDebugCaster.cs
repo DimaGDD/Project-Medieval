@@ -5,6 +5,7 @@ using Game.Features.MagicSystem.Execution;
 using Game.Features.MagicSystem.Graph;
 using Game.Features.MagicSystem.Presets;
 using Game.Features.MagicSystem.Statuses;
+using Game.Features.MagicSystem.Surfaces;
 using UnityEngine;
 
 namespace Game.Features.MagicTest
@@ -20,6 +21,18 @@ namespace Game.Features.MagicTest
         public bool Moving;
         public bool LoseTarget;
         public bool Ready { get; private set; }
+        public SurfaceManager World;
+        public int SteamCount { get; private set; }
+        public SurfaceKind Selected = SurfaceKind.Water;
+        private EffectGraph _bolt, _fire;
+        private void Observe(SurfaceInstance zone)
+        {
+            if (zone.Definition.Kind == SurfaceKind.Steam) SteamCount++;
+        }
+        private void OnDestroy()
+        {
+            if (World) World.Created -= Observe;
+        }
         private float _hideAt = float.PositiveInfinity;
         private EffectGraph _spread, _focus;
         private Quaternion _startRotation;
@@ -48,7 +61,38 @@ namespace Game.Features.MagicTest
                 return;
             }
             Executor.Pool.Prewarm(51);
+            if (World)
+            {
+                World.Created += Observe;
+                _bolt = new EffectGraph(new DeliveryNode(DeliveryType.Projectile, 20, 30, .08f, 0, 1),
+                    new[] { new DamageNode(DamageType.Lightning, 20) }, null, null,
+                    MagicTag.Lightning | MagicTag.Projectile);
+                _fire = new EffectGraph(_bolt.Delivery, new[] { new DamageNode(DamageType.Fire, 20) },
+                    null, null, MagicTag.Fire | MagicTag.Projectile);
+            }
             Ready = true;
+        }
+
+        private Vector3 Aim()
+        {
+            var ray = Sight.ViewportPointToRay(new Vector3(.5f, .5f));
+            var point = Physics.Raycast(ray, out var hit, 30, ~0, QueryTriggerInteraction.Ignore)
+                ? hit.point : ray.GetPoint(8);
+            return new Vector3(point.x, transform.position.y, point.z);
+        }
+
+        public void Place()
+        {
+            if (World) World.Request(new Game.Features.MagicSystem.Reactions.SurfaceRequest(Selected.ToString(), Aim(), gameObject, this));
+        }
+
+        public void Bolt(bool fire = false)
+        {
+            if (!World) return;
+            var end = Aim();
+            if (Physics.Raycast(end, Vector3.down, out var hit, 12, World.Ground, QueryTriggerInteraction.Ignore))
+                end = hit.point;
+            Executor.Execute(fire ? _fire : _bolt, new CastContext(this, transform.position, end - transform.position));
         }
 
         public void Cast()
@@ -65,6 +109,8 @@ namespace Game.Features.MagicTest
         public void ResetRange()
         {
             Executor.Pool.CancelAll();
+            if (World) World.ResetWorld();
+            SteamCount = 0;
             _hideAt = float.PositiveInfinity;
             Wall.SetActive(false);
             Moving = LoseTarget = false;

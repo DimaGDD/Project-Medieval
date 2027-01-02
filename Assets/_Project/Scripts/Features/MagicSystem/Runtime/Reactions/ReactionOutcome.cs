@@ -6,7 +6,8 @@ using UnityEngine;
 
 namespace Game.Features.MagicSystem.Reactions
 {
-    public enum ReactionAction { RemoveStatus, AddStatus, CreateSurface, DealDamage, SpawnVFX, SuppressStatus }
+    public enum ReactionAction { RemoveStatus, AddStatus, CreateSurface, DealDamage, SpawnVFX, SuppressStatus,
+        ShrinkSurface, ReplaceSurface, Conduct }
     public enum RepeatPolicy { RespectCooldown, Always }
 
     [Serializable]
@@ -26,7 +27,8 @@ namespace Game.Features.MagicSystem.Reactions
         internal bool Valid => Enum.IsDefined(typeof(RepeatPolicy), Repeat) && (Action switch
         {
             ReactionAction.DealDamage => Damage > 0 && float.IsFinite(Damage),
-            ReactionAction.SpawnVFX or ReactionAction.CreateSurface => !string.IsNullOrWhiteSpace(ResourceId),
+            ReactionAction.ShrinkSurface or ReactionAction.Conduct => true,
+            ReactionAction.SpawnVFX or ReactionAction.CreateSurface or ReactionAction.ReplaceSurface => !string.IsNullOrWhiteSpace(ResourceId),
             ReactionAction.AddStatus => Status && Duration >= 0 && float.IsFinite(Duration) && Stacks >= 0,
             ReactionAction.SuppressStatus or ReactionAction.RemoveStatus => Status && !string.IsNullOrWhiteSpace(Status.Id),
             _ => false

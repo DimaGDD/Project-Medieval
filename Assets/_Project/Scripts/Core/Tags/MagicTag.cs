@@ -58,5 +58,6 @@ namespace Game.Features.Core.Tags
         Sacrifice   = 1UL << 49,
         Enlarge     = 1UL << 50,
         Shrink      = 1UL << 51,
+        Water       = 1UL << 52,
     }
 }

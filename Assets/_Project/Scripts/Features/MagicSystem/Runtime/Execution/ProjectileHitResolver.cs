@@ -15,6 +15,11 @@ namespace Game.Features.MagicSystem.Execution
             EffectGraph graph, in CastContext cast)
         {
             using var scope = HitMarker.Auto();
+            if (collider.TryGetComponent<Surfaces.SurfaceTrigger>(out var zone))
+            {
+                zone.Hit(graph.AggregateTags, graph.Damages[0].Amount, point, cast.Caster);
+                return;
+            }
             var target = collider.GetComponentInParent<IDamageable>() as Component;
             if (!target) return;
 

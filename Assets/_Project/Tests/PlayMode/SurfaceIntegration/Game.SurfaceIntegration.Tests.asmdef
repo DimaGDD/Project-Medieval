@@ -1,0 +1,9 @@
+{
+    "name": "Game.SurfaceIntegration.Tests",
+    "references": ["Game.Features.Core", "Game.Features.MagicSystem", "Game.Features.Player",
+        "Game.Features.LevelingSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

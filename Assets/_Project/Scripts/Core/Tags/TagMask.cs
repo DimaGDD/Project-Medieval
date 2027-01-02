@@ -11,7 +11,7 @@ namespace Game.Features.Core.Tags
         public bool IsEmpty => _value == 0;
 
         public static readonly TagMask None = new TagMask(0UL);
-        public static readonly TagMask All = new TagMask((1UL << 52) - 1);
+        public static readonly TagMask All = new TagMask((1UL << 53) - 1);
 
         public TagMask(ulong value)
         {

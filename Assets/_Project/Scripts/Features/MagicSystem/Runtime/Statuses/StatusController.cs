@@ -104,6 +104,20 @@ namespace Game.Features.MagicSystem.Statuses
             }
         }
 
+        internal bool IsHeld(StatusDefinition def)
+        {
+            for (int i = 0; i < _active.Count; i++)
+                if (_active[i].Definition == def && _active[i].Held) return true;
+            return false;
+        }
+
+        public void ResetForPool()
+        {
+            for (int i = 0; i < _active.Count; i++) _active[i].Removed = true;
+            _active.Clear();
+            _aggregateDirty = true;
+        }
+
         public bool HasStatus(StatusDefinition def)
         {
             for (int i = 0; i < _active.Count; i++)
@@ -153,8 +167,8 @@ namespace Game.Features.MagicSystem.Statuses
                 var def = inst.Definition;
 
                 // A long frame must not apply ticks beyond the expiration boundary.
-                float elapsed = Mathf.Clamp(inst.RemainingTime, 0f, deltaTime);
-                inst.RemainingTime -= deltaTime;
+                float elapsed = inst.Held ? deltaTime : Mathf.Clamp(inst.RemainingTime, 0f, deltaTime);
+                if (!inst.Held) inst.RemainingTime -= deltaTime;
                 inst.TickTimer -= elapsed;
 
                 while (inst.TickTimer <= 0.000001f && def.TickInterval > 0f)
